@@ -1,13 +1,13 @@
 export type ThemePreference = 'light' | 'dark' | 'system';
 
 export type RecordCategory =
-  | 'Classes'
-  | 'Exams'
-  | 'Assignments'
+  | 'Education'
+  | 'Government Services'
+  | 'College'
+  | 'Personal'
   | 'Finance'
   | 'Health'
-  | 'Personal'
-  | 'System';
+  | 'Others';
 
 export type RecordPriority = 'high' | 'normal' | 'low';
 

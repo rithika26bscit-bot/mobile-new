@@ -12,8 +12,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppCard } from '../../src/components/common/AppCard';
 import { Button } from '../../src/components/common/Button';
 import { ScreenContainer } from '../../src/components/common/ScreenContainer';
+import { CATEGORY_LIST, getCategoryColors } from '../../src/constants/categories';
 import {
-  CATEGORIES,
   DELIVERY_MODES,
   PRIORITIES,
   RECORD_STATUSES,
@@ -60,7 +60,7 @@ export default function AddNotificationScreen() {
     existing?.scheduledTime ?? '09:00 AM'
   );
   const [category, setCategory] = useState<RecordCategory>(
-    existing?.category ?? 'Classes'
+    existing?.category ?? 'Education'
   );
   const [status, setStatus] = useState<RecordStatus>(
     existing?.status ?? 'active'
@@ -332,28 +332,38 @@ export default function AddNotificationScreen() {
         <Text style={[typography.bodyMedium, { color: colors.text }]}>
           Category *
         </Text>
+        <Text style={[typography.caption, { color: colors.textMuted }]}>
+          Group this alert under the area it belongs to
+        </Text>
         <View style={styles.chipWrap}>
-          {CATEGORIES.map((cat) => {
-            const active = category === cat;
+          {CATEGORY_LIST.map((cat) => {
+            const active = category === cat.key;
+            const tone = getCategoryColors(cat.key, colors);
             return (
               <Pressable
-                key={cat}
-                onPress={() => setCategory(cat)}
+                key={cat.key}
+                onPress={() => setCategory(cat.key)}
                 style={[
                   styles.chip,
+                  styles.catChip,
                   {
-                    backgroundColor: active ? colors.primary : colors.surface,
-                    borderColor: active ? colors.primary : colors.border,
+                    backgroundColor: active ? tone.stripe : colors.surface,
+                    borderColor: active ? tone.stripe : colors.border,
                   },
                 ]}
               >
+                <Ionicons
+                  name={cat.icon}
+                  size={15}
+                  color={active ? '#FFFFFF' : tone.fg}
+                />
                 <Text
                   style={[
                     typography.caption,
-                    { color: active ? '#FFFFFF' : colors.textSecondary, fontWeight: '700' },
+                    { color: active ? '#FFFFFF' : colors.text, fontWeight: '700' },
                   ]}
                 >
-                  {cat}
+                  {cat.label}
                 </Text>
               </Pressable>
             );
@@ -668,6 +678,11 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs + 4,
     borderRadius: radius.full,
     borderWidth: 1,
+  },
+  catChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   smallChip: {
     paddingHorizontal: spacing.md,

@@ -193,7 +193,12 @@ export default function HomeScreen() {
       ) : null}
 
       <SectionHeader title="Records by Category" />
-      <CategoryBreakdownCard stats={summaryStats} />
+      <CategoryBreakdownCard
+        stats={summaryStats}
+        onCategoryPress={(category) =>
+          router.push({ pathname: '/(tabs)/records', params: { category } })
+        }
+      />
 
       <SectionHeader
         title="Recent Updates"

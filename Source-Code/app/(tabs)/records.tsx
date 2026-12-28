@@ -5,12 +5,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from '../../src/components/common/EmptyState';
 import { ScreenContainer } from '../../src/components/common/ScreenContainer';
 import { RecordCard } from '../../src/components/records/RecordCard';
+import { CATEGORY_LIST, getCategoryColors } from '../../src/constants/categories';
 import { radius, spacing, typography } from '../../src/constants/theme';
 import { useAlertia } from '../../src/context/AlertiaContext';
 import { useTheme } from '../../src/context/ThemeContext';
-import { RecordStatus } from '../../src/types';
+import { RecordCategory, RecordStatus } from '../../src/types';
 
 type FilterStatus = 'all' | RecordStatus | 'pending' | 'important';
+type CategoryFilter = 'all' | RecordCategory;
 type SortOption = 'newest' | 'priority' | 'date';
 
 const FILTERS: { key: FilterStatus; label: string }[] = [
@@ -33,11 +35,12 @@ const PRIORITY_RANK = { high: 0, normal: 1, low: 2 } as const;
 
 export default function SavedNotificationsScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ filter?: string }>();
+  const params = useLocalSearchParams<{ filter?: string; category?: string }>();
   const { colors, scaleText } = useTheme();
   const { records, summaryStats, changeRecordStatus, deleteRecord } = useAlertia();
 
   const [filter, setFilter] = useState<FilterStatus>('all');
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [search, setSearch] = useState('');
 
@@ -66,9 +69,22 @@ export default function SavedNotificationsScreen() {
     }
   }, [params.filter]);
 
+  useEffect(() => {
+    const incomingCat = params.category as CategoryFilter | undefined;
+    if (
+      incomingCat === 'all' ||
+      (incomingCat && CATEGORY_LIST.some((c) => c.key === incomingCat))
+    ) {
+      setCategoryFilter(incomingCat);
+    }
+  }, [params.category]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = records.filter((rec) => {
+      if (categoryFilter !== 'all' && rec.category !== categoryFilter) {
+        return false;
+      }
       if (filter === 'pending') {
         if (rec.status !== 'needs_info' && rec.status !== 'paused') return false;
       } else if (filter === 'important') {
@@ -98,7 +114,7 @@ export default function SavedNotificationsScreen() {
     return [...list].sort(
       (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
     );
-  }, [records, filter, search, sortBy]);
+  }, [records, filter, categoryFilter, search, sortBy]);
 
   const pendingCount = summaryStats.needsInfo + summaryStats.paused;
 
@@ -197,6 +213,67 @@ export default function SavedNotificationsScreen() {
                 ]}
               >
                 {opt.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      {/* Category filter chips */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.filterRow}
+      >
+        <Pressable
+          onPress={() => setCategoryFilter('all')}
+          style={[
+            styles.catChip,
+            {
+              backgroundColor: categoryFilter === 'all' ? colors.secondary : colors.surface,
+              borderColor: categoryFilter === 'all' ? colors.secondary : colors.border,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              typography.caption,
+              {
+                color: categoryFilter === 'all' ? '#FFFFFF' : colors.textSecondary,
+                fontWeight: '700',
+              },
+            ]}
+          >
+            All Categories
+          </Text>
+        </Pressable>
+        {CATEGORY_LIST.map((cat) => {
+          const active = categoryFilter === cat.key;
+          const tone = getCategoryColors(cat.key, colors);
+          return (
+            <Pressable
+              key={cat.key}
+              onPress={() => setCategoryFilter(cat.key)}
+              style={[
+                styles.catChip,
+                {
+                  backgroundColor: active ? tone.stripe : colors.surface,
+                  borderColor: active ? tone.stripe : colors.border,
+                },
+              ]}
+            >
+              <Ionicons
+                name={cat.icon}
+                size={14}
+                color={active ? '#FFFFFF' : tone.fg}
+              />
+              <Text
+                style={[
+                  typography.caption,
+                  { color: active ? '#FFFFFF' : colors.text, fontWeight: '700' },
+                ]}
+              >
+                {cat.label}
               </Text>
             </Pressable>
           );
@@ -330,6 +407,15 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: spacing.md + 2,
     paddingVertical: spacing.xs + 3,
+    borderRadius: radius.full,
+    borderWidth: 1,
+  },
+  catChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
     borderRadius: radius.full,
     borderWidth: 1,
   },

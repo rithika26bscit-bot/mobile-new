@@ -1,9 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { getCategoryColors, getCategoryMeta } from '../../constants/categories';
 import { radius, spacing, typography } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
-import { NotificationRecord, RecordCategory } from '../../types';
+import { NotificationRecord } from '../../types';
 import {
   formatRelativeTime,
   getDeliveryLabel,
@@ -21,16 +22,6 @@ interface RecordCardProps {
   onQuickToggleComplete?: () => void;
 }
 
-const CATEGORY_ICON_MAP: Record<RecordCategory, keyof typeof Ionicons.glyphMap> = {
-  Classes: 'school-outline',
-  Exams: 'ribbon-outline',
-  Assignments: 'document-text-outline',
-  Finance: 'wallet-outline',
-  Health: 'heart-outline',
-  Personal: 'sparkles-outline',
-  System: 'settings-outline',
-};
-
 export function RecordCard({
   record,
   onPress,
@@ -39,16 +30,8 @@ export function RecordCard({
   onQuickToggleComplete,
 }: RecordCardProps) {
   const { colors, scaleText } = useTheme();
-
-  const categoryTone: Record<RecordCategory, { bg: string; fg: string; stripe: string }> = {
-    Classes: { bg: colors.primarySoft, fg: colors.primary, stripe: colors.primary },
-    Exams: { bg: colors.dangerSoft, fg: colors.danger, stripe: colors.danger },
-    Assignments: { bg: colors.secondarySoft, fg: colors.secondary, stripe: colors.secondary },
-    Finance: { bg: colors.warningSoft, fg: colors.warning, stripe: colors.warning },
-    Health: { bg: colors.successSoft, fg: colors.success, stripe: colors.success },
-    Personal: { bg: colors.indigoSoft, fg: colors.indigo, stripe: colors.indigo },
-    System: { bg: colors.infoSoft, fg: colors.info, stripe: colors.info },
-  };
+  const catMeta = getCategoryMeta(record.category);
+  const catStyle = getCategoryColors(record.category, colors);
 
   const statusTone: Record<NotificationRecord['status'], BadgeTone> = {
     active: 'success',
@@ -63,7 +46,6 @@ export function RecordCard({
     low: 'purple',
   };
 
-  const catStyle = categoryTone[record.category] ?? categoryTone.Personal;
   const isCompleted = record.status === 'active';
   const doneCount = record.checklist.filter((c) => c.completed).length;
   const totalCount = record.checklist.length;
@@ -91,7 +73,7 @@ export function RecordCard({
         <View style={styles.topRow}>
           <View style={[styles.iconBox, { backgroundColor: catStyle.bg }]}>
             <Ionicons
-              name={CATEGORY_ICON_MAP[record.category]}
+              name={catMeta.icon}
               size={22}
               color={catStyle.fg}
             />

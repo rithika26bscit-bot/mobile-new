@@ -1,18 +1,23 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { getCategoryColors, getCategoryMeta } from '../../constants/categories';
 import { spacing, typography } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
-import { StatusSummaryStats } from '../../types';
+import { RecordCategory, StatusSummaryStats } from '../../types';
 import { AppCard } from '../common/AppCard';
 import { ProgressBar } from '../common/ProgressBar';
 
 interface CategoryBreakdownCardProps {
   stats: StatusSummaryStats;
+  onCategoryPress?: (category: RecordCategory) => void;
 }
 
-export function CategoryBreakdownCard({ stats }: CategoryBreakdownCardProps) {
+export function CategoryBreakdownCard({
+  stats,
+  onCategoryPress,
+}: CategoryBreakdownCardProps) {
   const { colors } = useTheme();
-  const barColors = [colors.primary, colors.secondary, colors.indigo, colors.info, colors.success];
 
   if (stats.byCategory.length === 0) {
     return (
@@ -21,7 +26,7 @@ export function CategoryBreakdownCard({ stats }: CategoryBreakdownCardProps) {
           No categories yet
         </Text>
         <Text style={[typography.caption, { color: colors.textMuted, marginTop: 4 }]}>
-          Add notification records to see how your alerts are distributed.
+          Add notification records to see how your alerts are grouped by category.
         </Text>
       </AppCard>
     );
@@ -30,23 +35,33 @@ export function CategoryBreakdownCard({ stats }: CategoryBreakdownCardProps) {
   return (
     <AppCard>
       <View style={styles.stack}>
-        {stats.byCategory.map((item, index) => (
-          <View key={item.category} style={styles.row}>
-            <View style={styles.labelRow}>
-              <Text style={[typography.bodyMedium, { color: colors.text }]}>
-                {item.category}
-              </Text>
-              <Text style={[typography.caption, { color: colors.textMuted, fontWeight: '700' }]}>
-                {item.count} ({item.percent}%)
-              </Text>
-            </View>
-            <ProgressBar
-              percent={item.percent}
-              color={barColors[index % barColors.length]}
-              height={8}
-            />
-          </View>
-        ))}
+        {stats.byCategory.map((item) => {
+          const meta = getCategoryMeta(item.category);
+          const tone = getCategoryColors(item.category, colors);
+          return (
+            <Pressable
+              key={item.category}
+              onPress={onCategoryPress ? () => onCategoryPress(item.category) : undefined}
+              disabled={!onCategoryPress}
+              style={({ pressed }) => [styles.row, { opacity: pressed && onCategoryPress ? 0.78 : 1 }]}
+            >
+              <View style={styles.labelRow}>
+                <View style={styles.leftLabel}>
+                  <View style={[styles.iconDot, { backgroundColor: tone.bg }]}>
+                    <Ionicons name={meta.icon} size={14} color={tone.fg} />
+                  </View>
+                  <Text style={[typography.bodyMedium, { color: colors.text }]}>
+                    {item.category}
+                  </Text>
+                </View>
+                <Text style={[typography.caption, { color: tone.fg, fontWeight: '800' }]}>
+                  {item.count} ({item.percent}%)
+                </Text>
+              </View>
+              <ProgressBar percent={item.percent} color={tone.stripe} height={8} />
+            </Pressable>
+          );
+        })}
       </View>
     </AppCard>
   );
@@ -63,5 +78,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  leftLabel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  iconDot: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

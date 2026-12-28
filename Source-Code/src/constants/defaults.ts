@@ -18,13 +18,13 @@ export const STORAGE_KEYS = {
 } as const;
 
 export const CATEGORIES: RecordCategory[] = [
-  'Classes',
-  'Exams',
-  'Assignments',
+  'Education',
+  'Government Services',
+  'College',
+  'Personal',
   'Finance',
   'Health',
-  'Personal',
-  'System',
+  'Others',
 ];
 
 export const PRIORITIES: { key: RecordPriority; label: string; hint: string }[] = [
@@ -103,7 +103,7 @@ export function getStarterRecords(): NotificationRecord[] {
       title: 'Exam Timetable Alerts',
       description: 'Official exam schedule updates, hall numbers, and timing notices from the college portal.',
       sourceApp: 'College Portal',
-      category: 'Exams',
+      category: 'College',
       priority: 'high',
       deliveryMode: 'instant',
       status: 'active',
@@ -118,10 +118,10 @@ export function getStarterRecords(): NotificationRecord[] {
     },
     {
       id: 'rec-lms-assignments',
-      title: 'Assignment Deadlines',
-      description: 'Lab records, project milestones, and quiz submission reminders.',
+      title: 'Online Course & Assignments',
+      description: 'Lab records, project milestones, and course submission reminders.',
       sourceApp: 'Google Classroom',
-      category: 'Assignments',
+      category: 'Education',
       priority: 'high',
       deliveryMode: 'scheduled',
       status: 'active',
@@ -136,10 +136,10 @@ export function getStarterRecords(): NotificationRecord[] {
     },
     {
       id: 'rec-fee-reminders',
-      title: 'Semester Fee Updates',
-      description: 'Tuition payment window, receipt confirmation, and scholarship status alerts.',
-      sourceApp: 'Student Finance App',
-      category: 'Finance',
+      title: 'Scholarship & Certificate Notice',
+      description: 'Official government scholarship portal updates, verification dates, and document deadlines.',
+      sourceApp: 'National Scholarship Portal',
+      category: 'Government Services',
       priority: 'normal',
       deliveryMode: 'digest',
       status: 'needs_info',

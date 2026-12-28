@@ -23,7 +23,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     plainExplanation:
       'Not every notification deserves your attention right away. High priority is only for alerts that affect deadlines, exams, safety, or money.',
     whatYouNeed: [
-      'Category (Classes, Exams, Assignments, Finance, Health, Personal, System)',
+      'Category (Education, Government Services, College, Personal, Finance, Health, Others)',
       'Priority level: High (urgent), Normal (same day), or Low (later)',
     ],
     tip: 'Limit High Priority to 3–5 sources so important alerts always stand out.',
