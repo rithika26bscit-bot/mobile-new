@@ -30,7 +30,7 @@ function getGreetingPrefix(): string {
 export default function HomeScreen() {
   const router = useRouter();
   const { colors, scaleText } = useTheme();
-  const { records, updates, settings, summaryStats } = useAlertia();
+  const { records, updates, settings, summaryStats, toggleImportant } = useAlertia();
   const [searchQuery, setSearchQuery] = useState('');
 
   const matchingRecords = useMemo(() => {
@@ -115,6 +115,7 @@ export default function HomeScreen() {
                 onEdit={() =>
                   router.push({ pathname: '/record/form', params: { id: rec.id } })
                 }
+                onToggleImportant={() => toggleImportant(rec.id)}
               />
             ))
           ) : (

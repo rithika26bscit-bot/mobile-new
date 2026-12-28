@@ -33,6 +33,7 @@ export default function RecordDetailScreen() {
     records,
     updates,
     changeRecordStatus,
+    toggleImportant,
     toggleChecklistItem,
     addProgressNote,
     deleteRecord,
@@ -99,10 +100,36 @@ export default function RecordDetailScreen() {
   return (
     <ScreenContainer edges={['bottom']}>
       <AppCard tone="sky">
-        <View style={styles.badgeRow}>
-          <Badge label={getStatusLabel(record.status)} tone={statusTone[record.status]} />
-          <Badge label={`${getPriorityLabel(record.priority)} priority`} tone="blue" />
-          <Badge label={getDeliveryLabel(record.deliveryMode)} tone="purple" />
+        <View style={styles.detailHeaderTop}>
+          <View style={[styles.badgeRow, { flex: 1 }]}>
+            <Badge label={getStatusLabel(record.status)} tone={statusTone[record.status]} />
+            <Badge label={`${getPriorityLabel(record.priority)} priority`} tone="blue" />
+            <Badge label={getDeliveryLabel(record.deliveryMode)} tone="purple" />
+          </View>
+          <Pressable
+            onPress={() => toggleImportant(record.id)}
+            hitSlop={10}
+            accessibilityLabel={
+              record.priority === 'high'
+                ? 'Remove important star'
+                : 'Mark notification as important'
+            }
+            style={[
+              styles.detailStarBtn,
+              {
+                backgroundColor:
+                  record.priority === 'high' ? colors.warningSoft : colors.surface,
+                borderColor:
+                  record.priority === 'high' ? colors.warning : colors.border,
+              },
+            ]}
+          >
+            <Ionicons
+              name={record.priority === 'high' ? 'star' : 'star-outline'}
+              size={20}
+              color={record.priority === 'high' ? colors.warning : colors.textMuted}
+            />
+          </Pressable>
         </View>
         <Text style={[typography.title, { color: colors.text, marginTop: spacing.md, fontSize: scaleText(22) }]}>
           {record.title}
@@ -355,6 +382,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.xs + 2,
+  },
+  detailHeaderTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  detailStarBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1.2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   statusRow: {
     flexDirection: 'row',

@@ -63,6 +63,7 @@ interface AlertiaContextValue {
   updateRecord: (id: string, input: RecordFormInput) => void;
   changeRecordStatus: (id: string, status: RecordStatus) => void;
   togglePendingCompleted: (id: string) => void;
+  toggleImportant: (id: string) => void;
   toggleChecklistItem: (recordId: string, itemId: string) => void;
   addProgressNote: (recordId: string, note: string) => void;
   deleteRecord: (id: string) => void;
@@ -293,6 +294,31 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
     [records, appendUpdate]
   );
 
+  const toggleImportant = useCallback(
+    (id: string) => {
+      const target = records.find((r) => r.id === id);
+      if (!target) return;
+      const nextPriority: RecordPriority = target.priority === 'high' ? 'normal' : 'high';
+      const now = new Date().toISOString();
+      setRecords((prev) =>
+        prev.map((rec) =>
+          rec.id === id ? { ...rec, priority: nextPriority, updatedAt: now } : rec
+        )
+      );
+      appendUpdate(
+        makeUpdateLog(
+          id,
+          target.title,
+          'status',
+          nextPriority === 'high'
+            ? 'Starred notification as Important.'
+            : 'Removed Important star from notification.'
+        )
+      );
+    },
+    [records, appendUpdate]
+  );
+
   const toggleChecklistItem = useCallback(
     (recordId: string, itemId: string) => {
       const target = records.find((r) => r.id === recordId);
@@ -463,6 +489,7 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
       updateRecord,
       changeRecordStatus,
       togglePendingCompleted,
+      toggleImportant,
       toggleChecklistItem,
       addProgressNote,
       deleteRecord,
@@ -489,6 +516,7 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
       updateRecord,
       changeRecordStatus,
       togglePendingCompleted,
+      toggleImportant,
       toggleChecklistItem,
       addProgressNote,
       deleteRecord,

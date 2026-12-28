@@ -19,6 +19,7 @@ interface RecordCardProps {
   onPress: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  onToggleImportant?: () => void;
   onQuickToggleComplete?: () => void;
 }
 
@@ -27,6 +28,7 @@ export function RecordCard({
   onPress,
   onEdit,
   onDelete,
+  onToggleImportant,
   onQuickToggleComplete,
 }: RecordCardProps) {
   const { colors, scaleText } = useTheme();
@@ -92,11 +94,36 @@ export function RecordCard({
               {record.category} · {record.sourceApp}
             </Text>
           </View>
-          <View style={[styles.categoryDot, { backgroundColor: catStyle.bg }]}>
-            <Text style={[typography.micro, { color: catStyle.fg }]}>
-              {record.priority === 'high' ? '★' : '●'}
-            </Text>
-          </View>
+          <Pressable
+            onPress={
+              onToggleImportant
+                ? (e) => {
+                    e.stopPropagation?.();
+                    onToggleImportant();
+                  }
+                : undefined
+            }
+            disabled={!onToggleImportant}
+            hitSlop={10}
+            accessibilityLabel={
+              record.priority === 'high'
+                ? `Unmark ${record.title} as important`
+                : `Mark ${record.title} as important`
+            }
+            style={[
+              styles.starBtn,
+              {
+                backgroundColor:
+                  record.priority === 'high' ? colors.warningSoft : colors.surfaceMuted,
+              },
+            ]}
+          >
+            <Ionicons
+              name={record.priority === 'high' ? 'star' : 'star-outline'}
+              size={18}
+              color={record.priority === 'high' ? colors.warning : colors.textMuted}
+            />
+          </Pressable>
         </View>
 
         {/* Description preview */}
@@ -275,10 +302,10 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  categoryDot: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+  starBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
   },
