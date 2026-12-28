@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4313d64] - 2026-12-28 21:45:56 IST
+
+- **Progression**: `5f0929b` --> `06b977f` --> `4313d64`
+- **Old Commit Hash**: `5f0929b`
+- **New Commit Hash**: `4313d64`
+- **Timestamp (IST)**: `2026-12-28 21:45:56 IST`
+- **Commit Message**: `feat(delete): allow deleting notifications with confirmation dialog`
+
+### Progression Summary
+Added a one-tap **Delete** button (`trash-outline` icon in red) right inside every saved notification card in `RecordCard.tsx`.
+Wired `handleDeleteRecord()` in `app/(tabs)/records.tsx` to prompt a clear confirmation dialog (*"Delete Notification?"* with **Cancel** / **Delete**) and display a confirmation message (*"Deleted"*) after removal.
+Updated `app/record/[id].tsx` with matching **"Delete Notification"** button wording, confirmation dialog, smooth return to the previous screen without flashing *"Record not found"*, and deleted confirmation alert. Screenshot: screenshot not captured.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/` contains only `.gitkeep`; no `.log` session file exists for this commit.
+Because no keylogger recording was present, typed-input comparison could not be performed.
+Changes directly implement Prompt 13 allowing users to delete notifications with a confirmation message.
+No logs were fabricated or reused from earlier template commits.
+
+---
+
 ## [5f0929b] - 2026-12-28 21:43:43 IST
 
 - **Progression**: `856b7e0` --> `e96f846` --> `5f0929b`
