@@ -16,14 +16,18 @@ type FilterStatus = 'all' | RecordStatus | 'pending' | 'important';
 type CategoryFilter = 'all' | RecordCategory;
 type SortOption = 'newest' | 'priority' | 'date';
 
-const FILTERS: { key: FilterStatus; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'active', label: 'Completed' },
-  { key: 'pending', label: 'Pending' },
-  { key: 'important', label: 'Important' },
-  { key: 'needs_info', label: 'Needs Info' },
-  { key: 'paused', label: 'Paused' },
-  { key: 'archived', label: 'Archived' },
+const FILTERS: {
+  key: FilterStatus;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}[] = [
+  { key: 'all', label: 'All', icon: 'apps-outline' },
+  { key: 'pending', label: 'Pending', icon: 'time-outline' },
+  { key: 'active', label: 'Completed', icon: 'checkmark-circle-outline' },
+  { key: 'important', label: 'Important', icon: 'star-outline' },
+  { key: 'needs_info', label: 'Needs Info', icon: 'alert-circle-outline' },
+  { key: 'paused', label: 'Paused', icon: 'pause-circle-outline' },
+  { key: 'archived', label: 'Archived', icon: 'archive-outline' },
 ];
 
 const SORT_OPTIONS: { key: SortOption; label: string }[] = [
@@ -138,26 +142,62 @@ export default function SavedNotificationsScreen() {
         </Pressable>
       </View>
 
-      {/* Compact Blue-Purple Summary Strip */}
+      {/* Interactive Blue-Purple Summary Filter Strip */}
       <View style={styles.stripRow}>
-        <View style={[styles.stripPill, { backgroundColor: colors.primarySoft }]}>
+        <Pressable
+          onPress={() => setFilter('all')}
+          style={[
+            styles.stripPill,
+            {
+              backgroundColor: colors.primarySoft,
+              borderColor: filter === 'all' ? colors.primary : 'transparent',
+            },
+          ]}
+        >
           <Text style={[typography.heading, { color: colors.primary }]}>{summaryStats.total}</Text>
-          <Text style={[typography.micro, { color: colors.primaryDark }]}>TOTAL</Text>
-        </View>
-        <View style={[styles.stripPill, { backgroundColor: colors.successSoft }]}>
-          <Text style={[typography.heading, { color: colors.success }]}>{summaryStats.active}</Text>
-          <Text style={[typography.micro, { color: colors.success }]}>DONE</Text>
-        </View>
-        <View style={[styles.stripPill, { backgroundColor: colors.warningSoft }]}>
+          <Text style={[typography.micro, { color: colors.primaryDark }]}>ALL</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => setFilter('pending')}
+          style={[
+            styles.stripPill,
+            {
+              backgroundColor: colors.warningSoft,
+              borderColor: filter === 'pending' ? colors.warning : 'transparent',
+            },
+          ]}
+        >
           <Text style={[typography.heading, { color: colors.warning }]}>{pendingCount}</Text>
           <Text style={[typography.micro, { color: colors.warning }]}>PENDING</Text>
-        </View>
-        <View style={[styles.stripPill, { backgroundColor: colors.secondarySoft }]}>
+        </Pressable>
+        <Pressable
+          onPress={() => setFilter('active')}
+          style={[
+            styles.stripPill,
+            {
+              backgroundColor: colors.successSoft,
+              borderColor: filter === 'active' ? colors.success : 'transparent',
+            },
+          ]}
+        >
+          <Text style={[typography.heading, { color: colors.success }]}>{summaryStats.active}</Text>
+          <Text style={[typography.micro, { color: colors.success }]}>DONE</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => setFilter('important')}
+          style={[
+            styles.stripPill,
+            {
+              backgroundColor: colors.secondarySoft,
+              borderColor: filter === 'important' ? colors.secondary : 'transparent',
+            },
+          ]}
+        >
           <Text style={[typography.heading, { color: colors.secondary }]}>
             {summaryStats.highPriority}
           </Text>
-          <Text style={[typography.micro, { color: colors.secondaryDark }]}>KEY</Text>
-        </View>
+          <Text style={[typography.micro, { color: colors.secondaryDark }]}>IMPORTANT</Text>
+        </Pressable>
       </View>
 
       {/* Search bar (by title) */}
@@ -168,7 +208,7 @@ export default function SavedNotificationsScreen() {
         style={styles.searchBarSpacing}
       />
 
-      {/* Filter chips */}
+      {/* Primary & secondary status filter chips with live counts */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -176,6 +216,23 @@ export default function SavedNotificationsScreen() {
       >
         {FILTERS.map((opt) => {
           const active = filter === opt.key;
+          const countMap: Record<FilterStatus, number> = {
+            all: summaryStats.total,
+            pending: pendingCount,
+            active: summaryStats.active,
+            important: summaryStats.highPriority,
+            needs_info: summaryStats.needsInfo,
+            paused: summaryStats.paused,
+            archived: summaryStats.archived,
+          };
+          const chipColor =
+            opt.key === 'pending'
+              ? colors.warning
+              : opt.key === 'active'
+                ? colors.success
+                : opt.key === 'important'
+                  ? colors.secondary
+                  : colors.primary;
           return (
             <Pressable
               key={opt.key}
@@ -183,19 +240,43 @@ export default function SavedNotificationsScreen() {
               style={[
                 styles.chip,
                 {
-                  backgroundColor: active ? colors.primary : colors.surface,
-                  borderColor: active ? colors.primary : colors.border,
+                  backgroundColor: active ? chipColor : colors.surface,
+                  borderColor: active ? chipColor : colors.border,
                 },
               ]}
             >
+              <Ionicons
+                name={opt.icon}
+                size={14}
+                color={active ? '#FFFFFF' : chipColor}
+              />
               <Text
                 style={[
                   typography.caption,
-                  { color: active ? '#FFFFFF' : colors.textSecondary, fontWeight: '700' },
+                  { color: active ? '#FFFFFF' : colors.text, fontWeight: '700' },
                 ]}
               >
                 {opt.label}
               </Text>
+              <View
+                style={[
+                  styles.countBubble,
+                  {
+                    backgroundColor: active
+                      ? 'rgba(255,255,255,0.28)'
+                      : colors.surfaceMuted,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    typography.micro,
+                    { color: active ? '#FFFFFF' : colors.textSecondary },
+                  ]}
+                >
+                  {countMap[opt.key]}
+                </Text>
+              </View>
             </Pressable>
           );
         })}
@@ -335,16 +416,16 @@ export default function SavedNotificationsScreen() {
             actionLabel={
               records.length === 0
                 ? 'Add Notification'
-                : search.trim()
-                  ? 'Clear Search'
-                  : undefined
+                : 'Reset Filters'
             }
             onAction={
               records.length === 0
                 ? () => router.push('/record/form')
-                : search.trim()
-                  ? () => setSearch('')
-                  : undefined
+                : () => {
+                    setSearch('');
+                    setFilter('all');
+                    setCategoryFilter('all');
+                  }
             }
           />
         )}
@@ -379,6 +460,7 @@ const styles = StyleSheet.create({
   stripPill: {
     flex: 1,
     borderRadius: radius.md,
+    borderWidth: 1.5,
     paddingVertical: spacing.sm + 2,
     alignItems: 'center',
     justifyContent: 'center',
@@ -392,10 +474,20 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
   },
   chip: {
-    paddingHorizontal: spacing.md + 2,
-    paddingVertical: spacing.xs + 3,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 7,
     borderRadius: radius.full,
     borderWidth: 1,
+  },
+  countBubble: {
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: radius.full,
+    minWidth: 20,
+    alignItems: 'center',
   },
   catChip: {
     flexDirection: 'row',
