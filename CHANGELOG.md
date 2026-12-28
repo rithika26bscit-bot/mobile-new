@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [be0f683] - 2026-12-28 21:00:53 IST
+
+- **Progression**: `2cff207` --> `5fa3535` --> `be0f683`
+- **Old Commit Hash**: `2cff207`
+- **New Commit Hash**: `be0f683`
+- **Timestamp (IST)**: `2026-12-28 21:00:53 IST`
+- **Commit Message**: `feat(nav): connect Welcome, Login and Register screens with typed routes`
+
+### Progression Summary
+Created `Source-Code/src/constants/routes.ts` as a single typed source of truth for Alertia routes (`WELCOME`, `LOGIN`, `REGISTER`, `TABS`, `GUIDE`, etc.).
+Updated `welcome.tsx` with direct **Login to Alertia**, **Create Account**, and **Explore Quick Guide First** buttons so users can reach either auth screen immediately.
+Made back navigation stack-safe using `router.canGoBack()` with fallback to `ROUTES.WELCOME`, and switched Login ↔ Register links to `router.replace()` to avoid duplicate stack history.
+Updated `_layout.tsx` and `Source-Code/README.md` to document and enforce the complete `Welcome ↔ Login ↔ Register → Summary Tabs` flow. Screenshot: screenshot not captured.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/` contains only `.gitkeep`; no `.log` session file exists for this commit.
+Because no keylogger recording was present, typed-input comparison could not be performed.
+Changes directly implement Prompt 6 requesting proper navigation connecting the Welcome, Login, and Register screens.
+No logs were fabricated or reused from earlier template commits.
+
+---
+
 ## [2cff207] - 2026-12-28 20:58:14 IST
 
 - **Progression**: `2ea655e` --> `8f62a97` --> `2cff207`
