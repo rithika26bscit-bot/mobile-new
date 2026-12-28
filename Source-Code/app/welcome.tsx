@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../src/components/common/Button';
+import { ROUTES } from '../src/constants/routes';
 import { radius, spacing, typography } from '../src/constants/theme';
 import { useAlertia } from '../src/context/AlertiaContext';
 import { useTheme } from '../src/context/ThemeContext';
@@ -38,14 +39,17 @@ export default function WelcomeScreen() {
   const { colors, isDark, scaleText } = useTheme();
   const { markWelcomeSeen } = useAlertia();
 
-  const handleGetStarted = () => {
-    markWelcomeSeen();
-    router.push('/login');
+  const handleLogin = () => {
+    router.push(ROUTES.LOGIN);
+  };
+
+  const handleRegister = () => {
+    router.push(ROUTES.REGISTER);
   };
 
   const handleReadGuide = () => {
     markWelcomeSeen();
-    router.replace('/(tabs)/guide');
+    router.replace(ROUTES.GUIDE);
   };
 
   return (
@@ -161,21 +165,29 @@ export default function WelcomeScreen() {
           })}
         </View>
 
-        {/* Actions */}
+        {/* Actions: Login, Create Account & Quick Guide */}
         <View style={styles.actions}>
           <Button
-            title="Get Started"
-            icon="arrow-forward"
+            title="Login to Alertia"
+            icon="log-in-outline"
             variant="primary"
             size="lg"
             fullWidth
-            onPress={handleGetStarted}
+            onPress={handleLogin}
+          />
+          <Button
+            title="Create Account"
+            icon="person-add-outline"
+            variant="purple"
+            size="lg"
+            fullWidth
+            onPress={handleRegister}
           />
           <Button
             title="Explore Quick Guide First"
             icon="book-outline"
-            variant="secondary"
-            size="md"
+            variant="ghost"
+            size="sm"
             fullWidth
             onPress={handleReadGuide}
           />

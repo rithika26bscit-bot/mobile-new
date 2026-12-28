@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AlertiaProvider, useAlertia } from '../src/context/AlertiaContext';
 import { ThemeProvider, useTheme } from '../src/context/ThemeContext';
+import { ROUTES } from '../src/constants/routes';
 
 function RootNavigator() {
   const { isHydrated, settings } = useAlertia();
@@ -18,7 +19,7 @@ function RootNavigator() {
     const onLogin = segments[0] === 'login';
     const onRegister = segments[0] === 'register';
     if (!settings.hasSeenWelcome && !onWelcome && !onLogin && !onRegister) {
-      router.replace('/welcome');
+      router.replace(ROUTES.WELCOME);
     }
   }, [isHydrated, settings.hasSeenWelcome, segments, router]);
 

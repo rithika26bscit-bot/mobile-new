@@ -15,6 +15,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../src/components/common/Button';
+import { ROUTES } from '../src/constants/routes';
 import { radius, spacing, typography } from '../src/constants/theme';
 import { useAlertia } from '../src/context/AlertiaContext';
 import { useTheme } from '../src/context/ThemeContext';
@@ -74,8 +75,16 @@ export default function RegisterScreen() {
     setTimeout(() => {
       registerUser(trimmedName, trimmedEmail);
       setSubmitting(false);
-      router.replace('/(tabs)');
+      router.replace(ROUTES.TABS);
     }, 350);
+  };
+
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace(ROUTES.WELCOME);
+    }
   };
 
   return (
@@ -102,12 +111,12 @@ export default function RegisterScreen() {
           showsVerticalScrollIndicator={false}
         >
           <Pressable
-            onPress={() => router.back()}
+            onPress={handleBack}
             style={[
               styles.backBtn,
               { backgroundColor: colors.surface, borderColor: colors.border },
             ]}
-            accessibilityLabel="Go back"
+            accessibilityLabel="Go back to welcome screen"
           >
             <Ionicons name="arrow-back" size={20} color={colors.text} />
           </Pressable>
@@ -368,7 +377,7 @@ export default function RegisterScreen() {
             <Text style={[typography.caption, { color: colors.textSecondary, fontSize: scaleText(14) }]}>
               Already have an account?
             </Text>
-            <Pressable onPress={() => router.replace('/login')} hitSlop={8}>
+            <Pressable onPress={() => router.replace(ROUTES.LOGIN)} hitSlop={8}>
               <Text style={[typography.bodyMedium, { color: colors.primary, fontWeight: '800', fontSize: scaleText(14) }]}>
                 Login
               </Text>
