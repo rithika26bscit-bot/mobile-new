@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -6,7 +6,9 @@ import { AppCard } from '../../src/components/common/AppCard';
 import { Button } from '../../src/components/common/Button';
 import { ProgressBar } from '../../src/components/common/ProgressBar';
 import { ScreenContainer } from '../../src/components/common/ScreenContainer';
+import { SearchBar } from '../../src/components/common/SearchBar';
 import { SectionHeader } from '../../src/components/common/SectionHeader';
+import { RecordCard } from '../../src/components/records/RecordCard';
 import { CategoryBreakdownCard } from '../../src/components/summary/CategoryBreakdownCard';
 import { DashboardOverviewBar } from '../../src/components/summary/DashboardOverviewBar';
 import { DashboardMetricKey, StatusKpiGrid } from '../../src/components/summary/StatusKpiGrid';
@@ -29,6 +31,13 @@ export default function HomeScreen() {
   const router = useRouter();
   const { colors, scaleText } = useTheme();
   const { records, updates, settings, summaryStats } = useAlertia();
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const matchingRecords = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return records.filter((rec) => rec.title.toLowerCase().includes(q));
+  }, [records, searchQuery]);
 
   const firstName = settings.studentName.trim().split(' ')[0];
   const welcomeTitle = firstName
@@ -79,6 +88,47 @@ export default function HomeScreen() {
           <Ionicons name="add" size={24} color="#FFFFFF" />
         </Pressable>
       </View>
+
+      {/* Quick title search bar */}
+      <SearchBar
+        value={searchQuery}
+        onChangeText={setSearchQuery}
+        placeholder="Find notification by title..."
+        style={styles.searchBar}
+      />
+
+      {searchQuery.trim().length > 0 ? (
+        <View style={styles.searchResults}>
+          <Text style={[typography.caption, { color: colors.indigo, fontWeight: '800' }]}>
+            {matchingRecords.length}{' '}
+            {matchingRecords.length === 1 ? 'RESULT' : 'RESULTS'} FOR &quot;
+            {searchQuery.trim()}&quot;
+          </Text>
+          {matchingRecords.length > 0 ? (
+            matchingRecords.map((rec) => (
+              <RecordCard
+                key={rec.id}
+                record={rec}
+                onPress={() =>
+                  router.push({ pathname: '/record/[id]', params: { id: rec.id } })
+                }
+                onEdit={() =>
+                  router.push({ pathname: '/record/form', params: { id: rec.id } })
+                }
+              />
+            ))
+          ) : (
+            <AppCard>
+              <Text style={[typography.bodyMedium, { color: colors.text }]}>
+                No notifications matched that title
+              </Text>
+              <Text style={[typography.caption, { color: colors.textMuted, marginTop: 4 }]}>
+                Try a shorter word or check the Saved tab for category filters.
+              </Text>
+            </AppCard>
+          )}
+        </View>
+      ) : null}
 
       {/* Vibrant Blue-to-Purple Readiness Hero Card */}
       <View style={[styles.heroCard, { backgroundColor: colors.primary }]}>
@@ -243,6 +293,13 @@ const styles = StyleSheet.create({
   headerText: {
     flex: 1,
     gap: 2,
+  },
+  searchBar: {
+    marginBottom: spacing.md,
+  },
+  searchResults: {
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
   },
   addBtn: {
     width: 44,

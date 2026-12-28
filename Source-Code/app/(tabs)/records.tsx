@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from '../../src/components/common/EmptyState';
 import { ScreenContainer } from '../../src/components/common/ScreenContainer';
+import { SearchBar } from '../../src/components/common/SearchBar';
 import { RecordCard } from '../../src/components/records/RecordCard';
 import { CATEGORY_LIST, getCategoryColors } from '../../src/constants/categories';
 import { radius, spacing, typography } from '../../src/constants/theme';
@@ -93,12 +94,7 @@ export default function SavedNotificationsScreen() {
         return false;
       }
       if (!q) return true;
-      return (
-        rec.title.toLowerCase().includes(q) ||
-        (rec.description ?? '').toLowerCase().includes(q) ||
-        rec.sourceApp.toLowerCase().includes(q) ||
-        rec.category.toLowerCase().includes(q)
-      );
+      return rec.title.toLowerCase().includes(q);
     });
 
     if (sortBy === 'priority') {
@@ -164,27 +160,13 @@ export default function SavedNotificationsScreen() {
         </View>
       </View>
 
-      {/* Search bar */}
-      <View
-        style={[
-          styles.searchBar,
-          { backgroundColor: colors.surface, borderColor: colors.border },
-        ]}
-      >
-        <Ionicons name="search" size={18} color={colors.textMuted} />
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Search title, description, app, or category..."
-          placeholderTextColor={colors.textMuted}
-          style={[styles.searchInput, { color: colors.text }]}
-        />
-        {search ? (
-          <Pressable onPress={() => setSearch('')}>
-            <Ionicons name="close-circle" size={18} color={colors.textMuted} />
-          </Pressable>
-        ) : null}
-      </View>
+      {/* Search bar (by title) */}
+      <SearchBar
+        value={search}
+        onChangeText={setSearch}
+        placeholder="Search notifications by title..."
+        style={styles.searchBarSpacing}
+      />
 
       {/* Filter chips */}
       <ScrollView
@@ -337,16 +319,32 @@ export default function SavedNotificationsScreen() {
           ))
         ) : (
           <EmptyState
-            icon="albums-outline"
-            title={records.length === 0 ? 'No saved notifications yet' : 'No matching notifications'}
+            icon={search.trim() ? 'search-outline' : 'albums-outline'}
+            title={
+              records.length === 0
+                ? 'No saved notifications yet'
+                : 'No matching notifications'
+            }
             description={
               records.length === 0
                 ? 'Tap the + button to save your first notification with title, description, date, time, and category.'
-                : 'Try another search term or switch filter chips.'
+                : search.trim()
+                  ? `No notification titles matched "${search.trim()}".`
+                  : 'Try switching filter chips or category.'
             }
-            actionLabel={records.length === 0 ? 'Add Notification' : undefined}
+            actionLabel={
+              records.length === 0
+                ? 'Add Notification'
+                : search.trim()
+                  ? 'Clear Search'
+                  : undefined
+            }
             onAction={
-              records.length === 0 ? () => router.push('/record/form') : undefined
+              records.length === 0
+                ? () => router.push('/record/form')
+                : search.trim()
+                  ? () => setSearch('')
+                  : undefined
             }
           />
         )}
@@ -386,19 +384,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
   },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 48,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
+  searchBarSpacing: {
     marginBottom: spacing.md,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
   },
   filterRow: {
     gap: spacing.sm,
