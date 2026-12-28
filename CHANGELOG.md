@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c10ce7f] - 2026-12-28 21:56:58 IST
+
+- **Progression**: `b4abf0a` --> `b80daa9` --> `c10ce7f`
+- **Old Commit Hash**: `b4abf0a`
+- **New Commit Hash**: `c10ce7f`
+- **Timestamp (IST)**: `2026-12-28 21:56:58 IST`
+- **Commit Message**: `feat(status): add Pending and Completed toggle on cards and detail view`
+
+### Progression Summary
+Added `togglePendingCompleted(id)` in `AlertiaContext.tsx` to cleanly flip notifications between **Pending** (`needs_info`) and **Completed** (`active`) while logging clear entries in the Updates timeline.
+Aligned status labels in `src/utils/format.ts` and `src/constants/defaults.ts` so users see consistent **Pending** and **Completed** labels across badges, chips, and summaries.
+Upgraded `RecordCard.tsx` with a pill toggle (**Pending** in amber / **Completed** in green) wired from `records.tsx`, and added a prominent side-by-side **Pending / Completed** toggle inside `app/record/[id].tsx`. Screenshot: screenshot not captured.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/` contains only `.gitkeep`; no `.log` session file exists for this commit.
+Because no keylogger recording was present, typed-input comparison could not be performed.
+Changes directly implement Prompt 17 allowing users to change notification status between Pending and Completed.
+No logs were fabricated or reused from earlier template commits.
+
+---
+
 ## [b4abf0a] - 2026-12-28 21:54:23 IST
 
 - **Progression**: `63619f7` --> `de26472` --> `b4abf0a`
