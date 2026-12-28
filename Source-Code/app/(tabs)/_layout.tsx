@@ -7,7 +7,7 @@ import { useTheme } from '../../src/context/ThemeContext';
 
 export default function TabsLayout() {
   const { colors } = useTheme();
-  const { timer, contacts } = useAlertia();
+  const { summaryStats } = useAlertia();
 
   return (
     <Tabs
@@ -28,10 +28,10 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Alertia',
+          title: 'Summary',
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name={focused ? 'shield-checkmark' : 'shield-checkmark-outline'}
+              name={focused ? 'home' : 'home-outline'}
               size={size}
               color={color}
             />
@@ -39,19 +39,19 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="timer"
+        name="records"
         options={{
-          title: 'Timer',
-          tabBarBadge: timer.isActive ? 'ON' : undefined,
+          title: 'Records',
+          tabBarBadge: summaryStats.needsInfo > 0 ? summaryStats.needsInfo : undefined,
           tabBarBadgeStyle: {
-            backgroundColor: colors.success,
+            backgroundColor: colors.secondary,
             color: '#FFFFFF',
-            fontSize: 9,
+            fontSize: 10,
             fontWeight: '800',
           },
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name={focused ? 'timer' : 'timer-outline'}
+              name={focused ? 'albums' : 'albums-outline'}
               size={size}
               color={color}
             />
@@ -59,19 +59,12 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="contacts"
+        name="guide"
         options={{
-          title: 'Contacts',
-          tabBarBadge: contacts.length > 0 ? contacts.length : undefined,
-          tabBarBadgeStyle: {
-            backgroundColor: colors.surfaceMuted,
-            color: colors.text,
-            fontSize: 10,
-            fontWeight: '700',
-          },
+          title: 'Guide',
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name={focused ? 'people' : 'people-outline'}
+              name={focused ? 'book' : 'book-outline'}
               size={size}
               color={color}
             />
@@ -79,9 +72,9 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="history"
+        name="updates"
         options={{
-          title: 'History',
+          title: 'Updates',
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
               name={focused ? 'time' : 'time-outline'}
@@ -111,12 +104,12 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   tabBar: {
     borderTopWidth: 1,
-    height: Platform.OS === 'ios' ? 84 : 64,
+    height: Platform.OS === 'ios' ? 84 : 66,
     paddingTop: 6,
-    paddingBottom: Platform.OS === 'ios' ? 24 : 8,
+    paddingBottom: Platform.OS === 'ios' ? 24 : 9,
   },
   label: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 });

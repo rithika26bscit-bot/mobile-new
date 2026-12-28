@@ -1,73 +1,77 @@
-# Alertia — Personal Safety & Emergency Alert App
+# Alertia — Notification Organizer & Accessible Guide
 
-Alertia is an offline-first Android application built with **React Native**, **Expo**, **Expo Router**, and **TypeScript**.
+> **Never Miss an important Notification**
+
+Alertia is a clean, colourful, student-friendly Android app built with **React Native**, **Expo**, **Expo Router**, and **TypeScript**. It explains notification organizing in plain English, highlights the information needed to proceed, lets users maintain and update organized notification records over time, and generates a clear status summary.
+
+## Theme & Design
+
+- **Student-friendly Blue, Purple & White palette** on soft airy light backgrounds (`#F4F6FF` canvas, `#FFFFFF` cards, `#2563EB` royal blue, `#7C3AED` vibrant purple).
+- Optional **Dark Mode** and **Large Readable Text** toggle in Settings.
+- Custom blue-to-purple notification bell app icon assets inside `assets/images/`.
 
 ## Features
 
-- **SOS Emergency Button**: Pulsing centerpiece trigger with configurable cancelable countdown (`Instant`, `3s`, `5s`, `10s`) and full-screen emergency control screen.
-- **Safety Check-In Timer**: Countdown timer with preset durations (`5`, `15`, `30`, `60` min or custom), activity labels, pause/resume, `+5 min` extension, safe check-in, and automatic SOS escalation on expiry.
-- **Emergency Contacts**: Add, edit, search, delete, set primary contact, one-tap call (`tel:`), SMS a single contact, or broadcast SMS to all saved contacts with your composed message and GPS link.
-- **Live GPS Location**: Fetch and reverse-geocode device coordinates using `expo-location` with graceful fallbacks when offline or permissions are denied.
-- **Regional Emergency Hotlines**: Built-in quick-dial presets for India (`112/100/108/101`), Global/EU (`112`), US/Canada (`911`), UK (`999`), and Australia (`000`).
-- **Alert History & Details**: Filterable activity timeline (`SOS`, `Check-Ins`, `Timers`, `Shared`) with full detail view, map link launch, re-share, resolution, and delete actions.
-- **Personalization & Privacy**: System / Light / Dark themes, custom SOS message template, optional medical/safety card (name, blood group, notes), demo data loader, and 100% local persistence via `AsyncStorage`.
+- **Welcome Screen (`app/welcome.tsx`)**: Greets users with the **Alertia** brand emblem, tagline *"Never Miss an important Notification"*, quick feature highlights, and direct buttons to **Get Started** or **Explore Quick Guide First**. Replayable anytime from Settings.
+- **Status Summary Dashboard (`app/(tabs)/index.tsx`)**: Blue-to-purple readiness hero card, KPI metrics (`Total`, `Active`, `Needs Info`, `High Priority`), **"Information Needed to Proceed"** attention list, category breakdown bars, recent update preview, and one-tap **Share Summary**.
+- **Notification Records (`app/(tabs)/records.tsx`)**: Searchable, filterable list (`All`, `Active`, `Needs Info`, `Paused`, `Archived`) with priority/delivery badges and checklist completion progress.
+- **Guided Add / Edit Form (`app/record/form.tsx`)**: Clear plain-English helper hints inside every field explaining what information is needed.
+- **Record Detail & Checklist (`app/record/[id].tsx`)**: Interactive checklist, quick status switcher, progress note logger, per-record timeline, share report, edit, and delete.
+- **Accessible Guide (`app/(tabs)/guide.tsx`)**: Step-by-step plain-English guide, interactive **"Information Needed to Proceed"** prep checklist, beginner glossary, and quick FAQs.
+- **Update Timeline (`app/(tabs)/updates.tsx`)**: Filterable chronological log of creations, edits, status changes, and checklist completions.
+- **Settings (`app/(tabs)/settings.tsx`)**: Profile name, Light/Dark/System theme, Large Readable Text toggle, default priority & quiet hours, replay Welcome screen, load student demo data, share status summary, and clear local data.
 
 ## Project Structure
 
 ```text
 Source-Code/
-├── app/                         # Expo Router screens & navigation
-│   ├── _layout.tsx              # Root layout (SafeArea, Alertia & Theme providers)
-│   ├── sos-active.tsx           # Full-screen SOS countdown & active controls
-│   ├── alert/[id].tsx           # Alert history detail view
+├── app/
+│   ├── _layout.tsx                  # Root Stack + Providers + Welcome redirect
+│   ├── welcome.tsx                  # Welcome screen ("Never Miss an important Notification")
+│   ├── record/
+│   │   ├── [id].tsx                 # Record detail, checklist & update log
+│   │   └── form.tsx                 # Guided Add / Edit record form
 │   └── (tabs)/
-│       ├── _layout.tsx          # Bottom tab navigation
-│       ├── index.tsx            # Alertia SOS dashboard
-│       ├── timer.tsx            # Safety check-in timer
-│       ├── contacts.tsx         # Emergency contacts manager
-│       ├── history.tsx          # Alert history log
-│       └── settings.tsx         # Settings, region, theme & profile
-├── assets/images/               # App icon, adaptive icon, splash & favicon
+│       ├── _layout.tsx              # 5-tab bottom navigator
+│       ├── index.tsx                # Status Summary dashboard
+│       ├── records.tsx              # Notification records list
+│       ├── guide.tsx                # Accessible guide & prep checklist
+│       ├── updates.tsx              # Update history timeline
+│       └── settings.tsx             # Theme, readability & data controls
+├── assets/images/                   # Blue-purple Alertia icon, adaptive icon, splash, favicon
 ├── src/
-│   ├── components/              # Reusable & feature-scoped UI components
-│   │   ├── common/              # AppCard, Badge, Button, EmptyState, ScreenContainer, SectionHeader
-│   │   ├── contacts/            # ContactCard, ContactFormModal
-│   │   ├── history/             # AlertHistoryItem
-│   │   ├── home/                # LocationBanner, QuickActionsGrid, SosButton
-│   │   └── timer/               # TimerDisplay
-│   ├── constants/               # Theme tokens, defaults, region presets
-│   ├── context/                 # AlertiaContext & ThemeContext
-│   ├── services/                # Storage, GPS location, SMS/call/share helpers
-│   ├── types/                   # Shared TypeScript interfaces
-│   └── utils/                   # Formatters and ID generator
-├── app.json                     # Expo app & Android config (com.alertia.app)
+│   ├── components/
+│   │   ├── common/                  # AppCard, Badge, Button, EmptyState, ProgressBar, ScreenContainer, SectionHeader
+│   │   ├── guide/                   # GuideTopicCard
+│   │   ├── records/                 # ChecklistRow, RecordCard
+│   │   ├── summary/                 # CategoryBreakdownCard, StatusKpiGrid
+│   │   └── updates/                 # UpdateLogItem
+│   ├── constants/                   # theme.ts, guideContent.ts, defaults.ts
+│   ├── context/                     # AlertiaContext.tsx, ThemeContext.tsx
+│   ├── services/                    # storage.ts, summaryExport.ts
+│   ├── types/                       # index.ts
+│   └── utils/                       # format.ts, id.ts, summary.ts
+├── app.json                         # Expo config (com.alertia.app)
 ├── babel.config.js
-├── eas.json                     # EAS Build profiles (APK preview / AAB production)
+├── eas.json                         # EAS Build profiles (APK / AAB)
 ├── package.json
 └── tsconfig.json
 ```
 
 ## Getting Started
 
-Run commands from this directory (`Common-Template/Source-Code`):
+Run from `Common-Template/Source-Code`:
 
 ```powershell
-# 1. Install dependencies (use npm.cmd if PowerShell execution policy blocks npm.ps1)
+# 1. Install dependencies (use npm.cmd if PowerShell blocks npm.ps1)
 npm.cmd install
 
-# 2. Type-check the project
+# 2. Type-check
 npm.cmd run typecheck
 
-# 3. Start Expo development server
+# 3. Start Expo
 npx.cmd expo start
 
-# 4. Run directly on an Android device / emulator
+# 4. Run on Android device or emulator
 npm.cmd run android
-```
-
-## Building an Android APK / AAB with EAS
-
-```powershell
-npx.cmd eas-cli build --platform android --profile preview      # Installable APK
-npx.cmd eas-cli build --platform android --profile production   # Play Store AAB
 ```

@@ -6,25 +6,20 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "alertia",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/images/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#B91C1C"
+      "backgroundColor": "#3B82F6"
     },
     "android": {
       "package": "com.alertia.app",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#DC2626"
-      },
-      "permissions": [
-        "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION",
-        "VIBRATE"
-      ]
+        "backgroundColor": "#4F46E5"
+      }
     },
     "web": {
       "bundler": "metro",
@@ -34,17 +29,11 @@
     "plugins": [
       "expo-router",
       [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "Alertia uses your location to attach GPS coordinates and a map link to emergency SOS messages and check-ins."
-        }
-      ],
-      [
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#B91C1C"
+          "backgroundColor": "#3B82F6"
         }
       ]
     ],

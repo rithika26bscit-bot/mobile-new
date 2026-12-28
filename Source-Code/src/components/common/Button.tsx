@@ -11,7 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { radius, spacing, typography } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'success' | 'ghost';
+type ButtonVariant = 'primary' | 'purple' | 'secondary' | 'outline' | 'danger' | 'ghost' | 'white';
 
 interface ButtonProps {
   title: string;
@@ -38,18 +38,19 @@ export function Button({
   style,
   textStyle,
 }: ButtonProps) {
-  const { colors } = useTheme();
+  const { colors, scaleText } = useTheme();
 
   const configs: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
-    primary: { bg: colors.primary, fg: colors.onPrimary, border: colors.primary },
-    secondary: { bg: colors.surfaceMuted, fg: colors.text, border: colors.border },
-    outline: { bg: 'transparent', fg: colors.text, border: colors.borderStrong },
+    primary: { bg: colors.primary, fg: '#FFFFFF', border: colors.primary },
+    purple: { bg: colors.secondary, fg: '#FFFFFF', border: colors.secondary },
+    secondary: { bg: colors.indigoSoft, fg: colors.indigo, border: colors.indigoSoft },
+    outline: { bg: colors.surface, fg: colors.text, border: colors.borderStrong },
     danger: { bg: colors.dangerSoft, fg: colors.danger, border: colors.dangerSoft },
-    success: { bg: colors.success, fg: '#FFFFFF', border: colors.success },
-    ghost: { bg: 'transparent', fg: colors.textSecondary, border: 'transparent' },
+    ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
+    white: { bg: '#FFFFFF', fg: colors.primary, border: '#FFFFFF' },
   };
 
-  const heights = { sm: 38, md: 48, lg: 56 };
+  const heights = { sm: 40, md: 48, lg: 56 };
   const padX = { sm: spacing.md, md: spacing.lg, lg: spacing.xl };
   const { bg, fg, border } = configs[variant];
 
@@ -66,7 +67,7 @@ export function Button({
           borderColor: border,
           height: heights[size],
           paddingHorizontal: padX[size],
-          opacity: disabled ? 0.5 : pressed ? 0.82 : 1,
+          opacity: disabled ? 0.5 : pressed ? 0.84 : 1,
           alignSelf: fullWidth ? 'stretch' : 'auto',
         },
         style,
@@ -87,7 +88,11 @@ export function Button({
           <Text
             style={[
               size === 'sm' ? typography.caption : typography.bodyMedium,
-              { color: fg, fontWeight: '700' },
+              {
+                color: fg,
+                fontWeight: '700',
+                fontSize: scaleText(size === 'sm' ? 13 : 15),
+              },
               textStyle,
             ]}
             numberOfLines={1}

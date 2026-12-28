@@ -1,6 +1,17 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { DEFAULT_SETTINGS, STORAGE_KEYS } from '../constants/defaults';
-import { AlertRecord, AlertiaStateSnapshot, AppSettings, EmergencyContact } from '../types';
+import {
+  DEFAULT_SETTINGS,
+  getStarterRecords,
+  getStarterUpdates,
+  STORAGE_KEYS,
+} from '../constants/defaults';
+import {
+  AlertiaSnapshot,
+  AppSettings,
+  GuideProgress,
+  NotificationRecord,
+  UpdateLogEntry,
+} from '../types';
 
 async function readJson<T>(key: string, fallback: T): Promise<T> {
   try {
@@ -16,35 +27,41 @@ async function writeJson<T>(key: string, value: T): Promise<void> {
   try {
     await AsyncStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Persistence errors should never crash emergency interactions.
+    // Keep app usable even if storage write fails transiently.
   }
 }
 
-export async function loadAlertiaSnapshot(): Promise<AlertiaStateSnapshot> {
-  const [contacts, alerts, savedSettings] = await Promise.all([
-    readJson<EmergencyContact[]>(STORAGE_KEYS.CONTACTS, []),
-    readJson<AlertRecord[]>(STORAGE_KEYS.ALERTS, []),
+export async function loadAlertiaSnapshot(): Promise<AlertiaSnapshot> {
+  const [storedRecords, storedUpdates, guideProgress, storedSettings] = await Promise.all([
+    readJson<NotificationRecord[] | null>(STORAGE_KEYS.RECORDS, null),
+    readJson<UpdateLogEntry[] | null>(STORAGE_KEYS.UPDATES, null),
+    readJson<GuideProgress>(STORAGE_KEYS.GUIDE, {
+      completedTopicIds: [],
+      completedPrepItemIds: [],
+    }),
     readJson<Partial<AppSettings>>(STORAGE_KEYS.SETTINGS, {}),
   ]);
 
+  const records = storedRecords ?? getStarterRecords();
+  const updates = storedUpdates ?? getStarterUpdates();
   const settings: AppSettings = {
     ...DEFAULT_SETTINGS,
-    ...savedSettings,
-    profile: {
-      ...DEFAULT_SETTINGS.profile,
-      ...(savedSettings.profile ?? {}),
-    },
+    ...storedSettings,
   };
 
-  return { contacts, alerts, settings };
+  return { records, updates, guideProgress, settings };
 }
 
-export async function saveContacts(contacts: EmergencyContact[]): Promise<void> {
-  await writeJson(STORAGE_KEYS.CONTACTS, contacts);
+export async function saveRecords(records: NotificationRecord[]): Promise<void> {
+  await writeJson(STORAGE_KEYS.RECORDS, records);
 }
 
-export async function saveAlerts(alerts: AlertRecord[]): Promise<void> {
-  await writeJson(STORAGE_KEYS.ALERTS, alerts);
+export async function saveUpdates(updates: UpdateLogEntry[]): Promise<void> {
+  await writeJson(STORAGE_KEYS.UPDATES, updates);
+}
+
+export async function saveGuideProgress(progress: GuideProgress): Promise<void> {
+  await writeJson(STORAGE_KEYS.GUIDE, progress);
 }
 
 export async function saveSettings(settings: AppSettings): Promise<void> {
@@ -54,11 +71,12 @@ export async function saveSettings(settings: AppSettings): Promise<void> {
 export async function clearAllStorage(): Promise<void> {
   try {
     await AsyncStorage.multiRemove([
-      STORAGE_KEYS.CONTACTS,
-      STORAGE_KEYS.ALERTS,
+      STORAGE_KEYS.RECORDS,
+      STORAGE_KEYS.UPDATES,
+      STORAGE_KEYS.GUIDE,
       STORAGE_KEYS.SETTINGS,
     ]);
   } catch {
-    // Ignore storage clear failures safely.
+    // Ignore storage clear errors safely.
   }
 }

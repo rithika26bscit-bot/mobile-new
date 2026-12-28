@@ -20,32 +20,37 @@ export function EmptyState({
   actionLabel,
   onAction,
 }: EmptyStateProps) {
-  const { colors } = useTheme();
+  const { colors, scaleText } = useTheme();
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <View style={[styles.iconCircle, { backgroundColor: colors.surfaceMuted }]}>
-        <Ionicons name={icon} size={30} color={colors.textMuted} />
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: colors.surface, borderColor: colors.borderStrong },
+      ]}
+    >
+      <View style={[styles.iconCircle, { backgroundColor: colors.secondarySoft }]}>
+        <Ionicons name={icon} size={30} color={colors.secondary} />
       </View>
-      <Text style={[typography.heading, { color: colors.text, textAlign: 'center' }]}>
+      <Text
+        style={[
+          typography.heading,
+          { color: colors.text, textAlign: 'center', fontSize: scaleText(17) },
+        ]}
+      >
         {title}
       </Text>
       <Text
         style={[
           typography.body,
           styles.description,
-          { color: colors.textMuted, textAlign: 'center' },
+          { color: colors.textMuted, textAlign: 'center', fontSize: scaleText(14) },
         ]}
       >
         {description}
       </Text>
       {actionLabel && onAction ? (
-        <Button
-          title={actionLabel}
-          onPress={onAction}
-          icon="add"
-          style={styles.button}
-        />
+        <Button title={actionLabel} onPress={onAction} icon="add" style={styles.button} />
       ) : null}
     </View>
   );
@@ -54,7 +59,7 @@ export function EmptyState({
 const styles = StyleSheet.create({
   container: {
     borderRadius: radius.lg,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderStyle: 'dashed',
     paddingVertical: spacing.xxxl,
     paddingHorizontal: spacing.xl,

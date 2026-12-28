@@ -1,0 +1,299 @@
+import React, { useState } from 'react';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { AppCard } from '../../src/components/common/AppCard';
+import { Badge, BadgeTone } from '../../src/components/common/Badge';
+import { Button } from '../../src/components/common/Button';
+import { EmptyState } from '../../src/components/common/EmptyState';
+import { ProgressBar } from '../../src/components/common/ProgressBar';
+import { ScreenContainer } from '../../src/components/common/ScreenContainer';
+import { SectionHeader } from '../../src/components/common/SectionHeader';
+import { ChecklistRow } from '../../src/components/records/ChecklistRow';
+import { UpdateLogItem } from '../../src/components/updates/UpdateLogItem';
+import { RECORD_STATUSES } from '../../src/constants/defaults';
+import { radius, spacing, typography } from '../../src/constants/theme';
+import { useAlertia } from '../../src/context/AlertiaContext';
+import { useTheme } from '../../src/context/ThemeContext';
+import { shareTextReport } from '../../src/services/summaryExport';
+import { RecordStatus } from '../../src/types';
+import {
+  formatFullDateTime,
+  getDeliveryLabel,
+  getPriorityLabel,
+  getStatusLabel,
+} from '../../src/utils/format';
+import { buildRecordShareText } from '../../src/utils/summary';
+
+export default function RecordDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const { colors, scaleText } = useTheme();
+  const {
+    records,
+    updates,
+    changeRecordStatus,
+    toggleChecklistItem,
+    addProgressNote,
+    deleteRecord,
+  } = useAlertia();
+
+  const [newNote, setNewNote] = useState('');
+
+  const record = records.find((item) => item.id === id);
+
+  if (!record) {
+    return (
+      <ScreenContainer edges={['bottom']}>
+        <EmptyState
+          icon="alert-circle-outline"
+          title="Record not found"
+          description="This notification record may have been removed."
+          actionLabel="Go Back"
+          onAction={() => router.back()}
+        />
+      </ScreenContainer>
+    );
+  }
+
+  const recordUpdates = updates.filter((u) => u.recordId === record.id);
+  const doneCount = record.checklist.filter((c) => c.completed).length;
+  const percent =
+    record.checklist.length > 0
+      ? Math.round((doneCount / record.checklist.length) * 100)
+      : 100;
+
+  const statusTone: Record<RecordStatus, BadgeTone> = {
+    active: 'success',
+    needs_info: 'warning',
+    paused: 'neutral',
+    archived: 'neutral',
+  };
+
+  const handleSaveNote = () => {
+    if (!newNote.trim()) return;
+    addProgressNote(record.id, newNote);
+    setNewNote('');
+  };
+
+  const handleDelete = () => {
+    Alert.alert('Delete Record?', `Remove "${record.title}" from Alertia?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          deleteRecord(record.id);
+          router.back();
+        },
+      },
+    ]);
+  };
+
+  return (
+    <ScreenContainer edges={['bottom']}>
+      <AppCard tone="sky">
+        <View style={styles.badgeRow}>
+          <Badge label={getStatusLabel(record.status)} tone={statusTone[record.status]} />
+          <Badge label={`${getPriorityLabel(record.priority)} priority`} tone="blue" />
+          <Badge label={getDeliveryLabel(record.deliveryMode)} tone="purple" />
+        </View>
+        <Text style={[typography.title, { color: colors.text, marginTop: spacing.md, fontSize: scaleText(22) }]}>
+          {record.title}
+        </Text>
+        <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}>
+          {record.sourceApp} · {record.category}
+        </Text>
+        <Text style={[typography.caption, { color: colors.textMuted, marginTop: 6 }]}>
+          Last updated {formatFullDateTime(record.updatedAt)}
+        </Text>
+      </AppCard>
+
+      <SectionHeader title="Quick Status Update" />
+      <View style={styles.statusRow}>
+        {RECORD_STATUSES.map((opt) => {
+          const active = record.status === opt.key;
+          return (
+            <Pressable
+              key={opt.key}
+              onPress={() => changeRecordStatus(record.id, opt.key)}
+              style={[
+                styles.statusPill,
+                {
+                  backgroundColor: active ? colors.primary : colors.surface,
+                  borderColor: active ? colors.primary : colors.border,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  typography.caption,
+                  { color: active ? '#FFFFFF' : colors.textSecondary, fontWeight: '700' },
+                ]}
+              >
+                {opt.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <SectionHeader title={`Information Needed Checklist (${doneCount}/${record.checklist.length})`} />
+      <View style={styles.progressWrap}>
+        <ProgressBar
+          percent={percent}
+          color={percent === 100 ? colors.success : colors.secondary}
+          height={9}
+        />
+      </View>
+      {record.checklist.map((item) => (
+        <ChecklistRow
+          key={item.id}
+          item={item}
+          onToggle={() => toggleChecklistItem(record.id, item.id)}
+        />
+      ))}
+
+      <SectionHeader title="Details" />
+      <AppCard>
+        <View style={styles.detailBlock}>
+          <Text style={[typography.caption, { color: colors.indigo, fontWeight: '800' }]}>
+            QUIET HOURS
+          </Text>
+          <Text style={[typography.body, { color: colors.text }]}>
+            {record.quietHours || 'Not specified yet'}
+          </Text>
+        </View>
+        <View style={[styles.divider, { backgroundColor: colors.border }]} />
+        <View style={styles.detailBlock}>
+          <Text style={[typography.caption, { color: colors.secondary, fontWeight: '800' }]}>
+            ACTION REQUIRED WHEN NOTIFIED
+          </Text>
+          <Text style={[typography.body, { color: colors.text }]}>
+            {record.actionRequired || 'No action step written yet — tap Edit to add one.'}
+          </Text>
+        </View>
+        {record.notes.trim() ? (
+          <>
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+            <View style={styles.detailBlock}>
+              <Text style={[typography.caption, { color: colors.textMuted, fontWeight: '800' }]}>
+                NOTES
+              </Text>
+              <Text style={[typography.body, { color: colors.textSecondary }]}>
+                {record.notes}
+              </Text>
+            </View>
+          </>
+        ) : null}
+      </AppCard>
+
+      <SectionHeader title="Add Progress Update Note" />
+      <AppCard>
+        <TextInput
+          value={newNote}
+          onChangeText={setNewNote}
+          placeholder="e.g. Verified room change rules with CR"
+          placeholderTextColor={colors.textMuted}
+          style={[
+            styles.noteInput,
+            {
+              color: colors.text,
+              backgroundColor: colors.surfaceMuted,
+              borderColor: colors.border,
+            },
+          ]}
+        />
+        <Button
+          title="Log Update Note"
+          icon="add-circle-outline"
+          variant="purple"
+          size="sm"
+          disabled={!newNote.trim()}
+          onPress={handleSaveNote}
+          style={styles.mtSm}
+        />
+      </AppCard>
+
+      <View style={styles.actionStack}>
+        <Button
+          title="Edit Record"
+          icon="create-outline"
+          variant="primary"
+          fullWidth
+          onPress={() =>
+            router.push({ pathname: '/record/form', params: { id: record.id } })
+          }
+        />
+        <Button
+          title="Share Record Summary"
+          icon="share-social-outline"
+          variant="secondary"
+          fullWidth
+          onPress={() =>
+            void shareTextReport(record.title, buildRecordShareText(record))
+          }
+        />
+        <Button
+          title="Delete Record"
+          icon="trash-outline"
+          variant="danger"
+          fullWidth
+          onPress={handleDelete}
+        />
+      </View>
+
+      {recordUpdates.length > 0 ? (
+        <>
+          <SectionHeader title="Record Update History" />
+          {recordUpdates.map((entry) => (
+            <UpdateLogItem key={entry.id} entry={entry} />
+          ))}
+        </>
+      ) : null}
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  badgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs + 2,
+  },
+  statusRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  statusPill: {
+    paddingHorizontal: spacing.md + 2,
+    paddingVertical: spacing.xs + 4,
+    borderRadius: radius.full,
+    borderWidth: 1,
+  },
+  progressWrap: {
+    marginBottom: spacing.md,
+  },
+  detailBlock: {
+    gap: 4,
+  },
+  divider: {
+    height: 1,
+    marginVertical: spacing.md,
+  },
+  noteInput: {
+    height: 46,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    paddingHorizontal: spacing.md,
+    fontSize: 15,
+  },
+  mtSm: {
+    marginTop: spacing.sm + 2,
+    alignSelf: 'flex-start',
+  },
+  actionStack: {
+    gap: spacing.md,
+    marginTop: spacing.xl,
+  },
+});

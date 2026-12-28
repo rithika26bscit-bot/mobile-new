@@ -14,12 +14,12 @@ export function SectionHeader({ title, actionLabel, onAction }: SectionHeaderPro
 
   return (
     <View style={styles.row}>
-      <Text style={[typography.caption, styles.title, { color: colors.textMuted }]}>
+      <Text style={[typography.caption, styles.title, { color: colors.indigo }]}>
         {title.toUpperCase()}
       </Text>
       {actionLabel && onAction ? (
         <Pressable onPress={onAction} hitSlop={8}>
-          <Text style={[typography.caption, { color: colors.primary, fontWeight: '700' }]}>
+          <Text style={[typography.caption, { color: colors.secondary, fontWeight: '700' }]}>
             {actionLabel}
           </Text>
         </Pressable>
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   title: {
-    letterSpacing: 0.8,
-    fontWeight: '700',
+    letterSpacing: 0.9,
+    fontWeight: '800',
   },
 });

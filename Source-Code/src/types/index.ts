@@ -1,83 +1,116 @@
-export type ThemePreference = 'system' | 'light' | 'dark';
+export type ThemePreference = 'light' | 'dark' | 'system';
 
-export type AlertType = 'sos' | 'checkin' | 'timer' | 'location_share';
+export type RecordCategory =
+  | 'Classes'
+  | 'Exams'
+  | 'Assignments'
+  | 'Finance'
+  | 'Health'
+  | 'Personal'
+  | 'System';
 
-export type AlertStatus = 'active' | 'resolved' | 'cancelled';
+export type RecordPriority = 'high' | 'normal' | 'low';
 
-export interface Coordinates {
-  latitude: number;
-  longitude: number;
-  accuracy?: number | null;
-  address?: string | null;
+export type DeliveryMode = 'instant' | 'digest' | 'silent' | 'scheduled';
+
+export type RecordStatus = 'needs_info' | 'active' | 'paused' | 'archived';
+
+export type UpdateLogType = 'created' | 'updated' | 'status' | 'checklist';
+
+export interface ChecklistItem {
+  id: string;
+  label: string;
+  hint: string;
+  completed: boolean;
+}
+
+export interface NotificationRecord {
+  id: string;
+  title: string;
+  sourceApp: string;
+  category: RecordCategory;
+  priority: RecordPriority;
+  deliveryMode: DeliveryMode;
+  status: RecordStatus;
+  quietHours: string;
+  actionRequired: string;
+  notes: string;
+  checklist: ChecklistItem[];
+  createdAt: string;
   updatedAt: string;
 }
 
-export interface EmergencyContact {
+export interface UpdateLogEntry {
   id: string;
-  name: string;
-  phone: string;
-  relationship: string;
-  isPrimary: boolean;
-  createdAt: string;
-}
-
-export interface AlertRecord {
-  id: string;
-  type: AlertType;
-  title: string;
-  message: string;
-  status: AlertStatus;
+  recordId: string;
+  recordTitle: string;
+  type: UpdateLogType;
+  summary: string;
   timestamp: string;
-  resolvedAt?: string;
-  location?: Coordinates | null;
-  contactsNotified: string[];
-  notes?: string;
 }
 
-export interface SafetyTimerState {
-  isActive: boolean;
-  isPaused: boolean;
-  label: string;
-  durationSeconds: number;
-  remainingSeconds: number;
-  startedAt: string | null;
-  endsAt: string | null;
+export interface GuideStep {
+  id: string;
+  stepNumber: number;
+  title: string;
+  shortSummary: string;
+  plainExplanation: string;
+  whatYouNeed: string[];
+  tip: string;
+  accent: 'blue' | 'purple' | 'indigo' | 'teal';
 }
 
-export interface EmergencyHotline {
+export interface PrepItem {
   id: string;
   label: string;
-  number: string;
-  description: string;
-  icon: 'shield' | 'medical' | 'flame' | 'call';
+  whyNeeded: string;
 }
 
-export interface RegionPreset {
+export interface GlossaryEntry {
   id: string;
-  name: string;
-  primaryNumber: string;
-  hotlines: EmergencyHotline[];
+  term: string;
+  meaning: string;
+  example: string;
 }
 
-export interface UserProfile {
-  name: string;
-  bloodGroup: string;
-  medicalNotes: string;
+export interface FaqEntry {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export interface GuideProgress {
+  completedTopicIds: string[];
+  completedPrepItemIds: string[];
 }
 
 export interface AppSettings {
   theme: ThemePreference;
-  sosCountdownSeconds: 0 | 3 | 5 | 10;
-  includeLocation: boolean;
-  hapticsEnabled: boolean;
-  vibrationPatternEnabled: boolean;
-  regionId: string;
-  customMessage: string;
-  profile: UserProfile;
+  largeText: boolean;
+  defaultPriority: RecordPriority;
+  defaultQuietHoursStart: string;
+  defaultQuietHoursEnd: string;
+  studentName: string;
+  hasSeenWelcome: boolean;
 }
 
-export interface AlertiaStateSnapshot {
-  contacts: EmergencyContact[];
-  alerts: AlertRecord[];
+export interface AlertiaSnapshot {
+  records: NotificationRecord[];
+  updates: UpdateLogEntry[];
+  guideProgress: GuideProgress;
   settings: AppSettings;
+}
+
+export interface StatusSummaryStats {
+  total: number;
+  active: number;
+  needsInfo: number;
+  paused: number;
+  archived: number;
+  highPriority: number;
+  checklistCompleted: number;
+  checklistTotal: number;
+  readinessPercent: number;
+  byCategory: { category: RecordCategory; count: number; percent: number }[];
+  attentionRecords: NotificationRecord[];
 }

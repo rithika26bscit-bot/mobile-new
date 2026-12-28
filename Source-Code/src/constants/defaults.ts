@@ -1,146 +1,195 @@
-import { AlertRecord, AppSettings, EmergencyContact, RegionPreset } from '../types';
+import {
+  AppSettings,
+  ChecklistItem,
+  DeliveryMode,
+  NotificationRecord,
+  RecordCategory,
+  RecordPriority,
+  RecordStatus,
+  UpdateLogEntry,
+} from '../types';
+import { generateId } from '../utils/id';
 
 export const STORAGE_KEYS = {
-  CONTACTS: '@alertia/contacts',
-  ALERTS: '@alertia/alerts',
-  SETTINGS: '@alertia/settings',
+  RECORDS: '@alertia/v2/records',
+  UPDATES: '@alertia/v2/updates',
+  GUIDE: '@alertia/v2/guide',
+  SETTINGS: '@alertia/v2/settings',
 } as const;
 
-export const REGION_PRESETS: RegionPreset[] = [
-  {
-    id: 'india',
-    name: 'India (112)',
-    primaryNumber: '112',
-    hotlines: [
-      { id: 'in-112', label: 'National Emergency', number: '112', description: 'All-in-one emergency', icon: 'call' },
-      { id: 'in-100', label: 'Police', number: '100', description: 'Law enforcement', icon: 'shield' },
-      { id: 'in-108', label: 'Ambulance', number: '108', description: 'Medical emergency', icon: 'medical' },
-      { id: 'in-101', label: 'Fire Service', number: '101', description: 'Fire & rescue', icon: 'flame' },
-    ],
-  },
-  {
-    id: 'global',
-    name: 'Global / EU (112)',
-    primaryNumber: '112',
-    hotlines: [
-      { id: 'gl-112', label: 'Emergency', number: '112', description: 'International GSM emergency', icon: 'call' },
-      { id: 'gl-112-p', label: 'Police Dispatch', number: '112', description: 'Urgent safety threat', icon: 'shield' },
-      { id: 'gl-112-m', label: 'Medical Aid', number: '112', description: 'Ambulance & EMS', icon: 'medical' },
-      { id: 'gl-112-f', label: 'Fire Rescue', number: '112', description: 'Fire hazard response', icon: 'flame' },
-    ],
-  },
-  {
-    id: 'us',
-    name: 'US / Canada (911)',
-    primaryNumber: '911',
-    hotlines: [
-      { id: 'us-911', label: 'Emergency', number: '911', description: 'Police, Fire & EMS', icon: 'call' },
-      { id: 'us-988', label: 'Crisis Line', number: '988', description: '24/7 crisis support', icon: 'medical' },
-      { id: 'us-311', label: 'Non-Emergency', number: '311', description: 'Local city services', icon: 'shield' },
-      { id: 'us-fire', label: 'Fire & Rescue', number: '911', description: 'Immediate fire response', icon: 'flame' },
-    ],
-  },
-  {
-    id: 'uk',
-    name: 'United Kingdom (999)',
-    primaryNumber: '999',
-    hotlines: [
-      { id: 'uk-999', label: 'Emergency', number: '999', description: 'Police, Ambulance & Fire', icon: 'call' },
-      { id: 'uk-101', label: 'Police Non-Urgent', number: '101', description: 'Non-emergency reporting', icon: 'shield' },
-      { id: 'uk-111', label: 'NHS Urgent Care', number: '111', description: 'Medical guidance', icon: 'medical' },
-      { id: 'uk-fire', label: 'Fire Service', number: '999', description: 'Fire & rescue', icon: 'flame' },
-    ],
-  },
-  {
-    id: 'au',
-    name: 'Australia (000)',
-    primaryNumber: '000',
-    hotlines: [
-      { id: 'au-000', label: 'Triple Zero', number: '000', description: 'Police, Fire & Ambulance', icon: 'call' },
-      { id: 'au-131444', label: 'Police Assist', number: '131444', description: 'Non-urgent police', icon: 'shield' },
-      { id: 'au-health', label: 'Healthdirect', number: '1800022222', description: '24/7 health advice', icon: 'medical' },
-      { id: 'au-ses', label: 'SES Storm/Flood', number: '132500', description: 'State Emergency Service', icon: 'flame' },
-    ],
-  },
+export const CATEGORIES: RecordCategory[] = [
+  'Classes',
+  'Exams',
+  'Assignments',
+  'Finance',
+  'Health',
+  'Personal',
+  'System',
 ];
 
-export const DEFAULT_EMERGENCY_MESSAGE =
-  'EMERGENCY: I need help right now. This alert was sent from Alertia. Please contact me or check my location immediately.';
+export const PRIORITIES: { key: RecordPriority; label: string; hint: string }[] = [
+  { key: 'high', label: 'High', hint: 'Urgent deadlines or must-see alerts' },
+  { key: 'normal', label: 'Normal', hint: 'Important, check same day' },
+  { key: 'low', label: 'Low', hint: 'Casual updates, review anytime' },
+];
+
+export const DELIVERY_MODES: { key: DeliveryMode; label: string; hint: string }[] = [
+  { key: 'instant', label: 'Instant', hint: 'Notify immediately' },
+  { key: 'digest', label: 'Digest', hint: 'Group into a summary' },
+  { key: 'scheduled', label: 'Scheduled', hint: 'At set time window' },
+  { key: 'silent', label: 'Silent', hint: 'Quiet tray only' },
+];
+
+export const RECORD_STATUSES: { key: RecordStatus; label: string }[] = [
+  { key: 'active', label: 'Active' },
+  { key: 'needs_info', label: 'Needs Info' },
+  { key: 'paused', label: 'Paused' },
+  { key: 'archived', label: 'Archived' },
+];
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'system',
-  sosCountdownSeconds: 5,
-  includeLocation: true,
-  hapticsEnabled: true,
-  vibrationPatternEnabled: true,
-  regionId: 'india',
-  customMessage: DEFAULT_EMERGENCY_MESSAGE,
-  profile: {
-    name: '',
-    bloodGroup: '',
-    medicalNotes: '',
-  },
+  theme: 'light',
+  largeText: false,
+  defaultPriority: 'normal',
+  defaultQuietHoursStart: '22:00',
+  defaultQuietHoursEnd: '07:00',
+  studentName: '',
+  hasSeenWelcome: false,
 };
 
-export const TIMER_PRESETS_MINUTES = [5, 15, 30, 60] as const;
-
-export const RELATIONSHIP_OPTIONS = [
-  'Family',
-  'Partner',
-  'Friend',
-  'Roommate',
-  'Colleague',
-  'Neighbor',
-  'Doctor',
-] as const;
-
-export const getSampleContacts = (): EmergencyContact[] => {
-  const now = new Date().toISOString();
+export function createDefaultChecklist(preset?: Partial<Record<string, boolean>>): ChecklistItem[] {
   return [
     {
-      id: 'sample-contact-1',
-      name: 'Priya Sharma',
-      phone: '+91 98765 43210',
-      relationship: 'Family',
-      isPrimary: true,
-      createdAt: now,
+      id: generateId('chk'),
+      label: 'Source app or portal confirmed',
+      hint: 'Verify the exact app name sending these alerts.',
+      completed: preset?.source ?? false,
     },
     {
-      id: 'sample-contact-2',
-      name: 'Arjun Patel',
-      phone: '+91 91234 56789',
-      relationship: 'Friend',
-      isPrimary: false,
-      createdAt: now,
+      id: generateId('chk'),
+      label: 'Priority & delivery mode chosen',
+      hint: 'Match urgency to Instant, Digest, Scheduled, or Silent.',
+      completed: preset?.delivery ?? false,
+    },
+    {
+      id: generateId('chk'),
+      label: 'Quiet hours window reviewed',
+      hint: 'Check whether this alert should pause during sleep/study.',
+      completed: preset?.quiet ?? false,
+    },
+    {
+      id: generateId('chk'),
+      label: 'Next action step written down',
+      hint: 'Note clearly what to do when this notification arrives.',
+      completed: preset?.action ?? false,
     },
   ];
-};
+}
 
-export const getSampleAlerts = (): AlertRecord[] => {
-  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  const yesterday = new Date(Date.now() - 26 * 60 * 60 * 1000).toISOString();
+export function getStarterRecords(): NotificationRecord[] {
+  const now = Date.now();
+  const h = (hoursAgo: number) => new Date(now - hoursAgo * 3600 * 1000).toISOString();
+
   return [
     {
-      id: 'sample-alert-1',
-      type: 'checkin',
-      title: 'Safety Check-In',
-      message: 'Reached home safely. All good!',
-      status: 'resolved',
-      timestamp: oneHourAgo,
-      resolvedAt: oneHourAgo,
-      location: null,
-      contactsNotified: ['Priya Sharma'],
+      id: 'rec-exam-alerts',
+      title: 'Exam Timetable Alerts',
+      sourceApp: 'College Portal',
+      category: 'Exams',
+      priority: 'high',
+      deliveryMode: 'instant',
+      status: 'active',
+      quietHours: 'Never mute',
+      actionRequired: 'Check room number & update study calendar immediately.',
+      notes: 'Keep enabled even during quiet hours for last-minute hall changes.',
+      checklist: createDefaultChecklist({ source: true, delivery: true, quiet: true, action: true }),
+      createdAt: h(72),
+      updatedAt: h(4),
     },
     {
-      id: 'sample-alert-2',
-      type: 'timer',
-      title: 'Evening Walk Timer Completed',
-      message: 'Safety timer "Evening Walk" ended with safe check-in.',
-      status: 'resolved',
-      timestamp: yesterday,
-      resolvedAt: yesterday,
-      location: null,
-      contactsNotified: [],
+      id: 'rec-lms-assignments',
+      title: 'Assignment Deadlines',
+      sourceApp: 'Google Classroom',
+      category: 'Assignments',
+      priority: 'high',
+      deliveryMode: 'scheduled',
+      status: 'active',
+      quietHours: '22:00 – 07:00',
+      actionRequired: 'Open task details and log due date in weekly planner.',
+      notes: 'Scheduled evening check at 18:00 works best for lab submissions.',
+      checklist: createDefaultChecklist({ source: true, delivery: true, quiet: true, action: true }),
+      createdAt: h(54),
+      updatedAt: h(10),
+    },
+    {
+      id: 'rec-fee-reminders',
+      title: 'Semester Fee Updates',
+      sourceApp: 'Student Finance App',
+      category: 'Finance',
+      priority: 'normal',
+      deliveryMode: 'digest',
+      status: 'needs_info',
+      quietHours: '22:00 – 08:00',
+      actionRequired: 'Confirm receipt email and scholarship deadline.',
+      notes: 'Need to double-check final payment window with admin office.',
+      checklist: createDefaultChecklist({ source: true, delivery: true, quiet: false, action: false }),
+      createdAt: h(30),
+      updatedAt: h(2),
+    },
+    {
+      id: 'rec-club-chat',
+      title: 'Coding Club Group',
+      sourceApp: 'WhatsApp',
+      category: 'Personal',
+      priority: 'low',
+      deliveryMode: 'silent',
+      status: 'paused',
+      quietHours: 'During lectures',
+      actionRequired: 'Skim hackathon links once a day after classes.',
+      notes: 'Temporarily paused during internal exam week.',
+      checklist: createDefaultChecklist({ source: true, delivery: true, quiet: true, action: false }),
+      createdAt: h(24),
+      updatedAt: h(6),
     },
   ];
-};
+}
+
+export function getStarterUpdates(): UpdateLogEntry[] {
+  const now = Date.now();
+  const h = (hoursAgo: number) => new Date(now - hoursAgo * 3600 * 1000).toISOString();
+
+  return [
+    {
+      id: 'upd-1',
+      recordId: 'rec-fee-reminders',
+      recordTitle: 'Semester Fee Updates',
+      type: 'status',
+      summary: 'Marked "Needs Info" until scholarship deadline & quiet hours are confirmed.',
+      timestamp: h(2),
+    },
+    {
+      id: 'upd-2',
+      recordId: 'rec-exam-alerts',
+      recordTitle: 'Exam Timetable Alerts',
+      type: 'checklist',
+      summary: 'Completed all 4 readiness checks — record is Active and ready.',
+      timestamp: h(4),
+    },
+    {
+      id: 'upd-3',
+      recordId: 'rec-club-chat',
+      recordTitle: 'Coding Club Group',
+      type: 'status',
+      summary: 'Paused notifications during internal exam week.',
+      timestamp: h(6),
+    },
+    {
+      id: 'upd-4',
+      recordId: 'rec-lms-assignments',
+      recordTitle: 'Assignment Deadlines',
+      type: 'created',
+      summary: 'Added Google Classroom deadlines with scheduled 18:00 review.',
+      timestamp: h(54),
+    },
+  ];
+}

@@ -1,22 +1,24 @@
 import React, { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AlertiaProvider, useAlertia } from '../src/context/AlertiaContext';
 import { ThemeProvider, useTheme } from '../src/context/ThemeContext';
 
 function RootNavigator() {
-  const { isHydrated, timerExpiredFlag, clearTimerExpiredFlag } = useAlertia();
+  const { isHydrated, settings } = useAlertia();
   const { colors, isDark } = useTheme();
   const router = useRouter();
+  const segments = useSegments();
 
   useEffect(() => {
-    if (isHydrated && timerExpiredFlag) {
-      clearTimerExpiredFlag();
-      router.push({ pathname: '/sos-active', params: { source: 'timer' } });
+    if (!isHydrated) return;
+    const onWelcome = segments[0] === 'welcome';
+    if (!settings.hasSeenWelcome && !onWelcome) {
+      router.replace('/welcome');
     }
-  }, [isHydrated, timerExpiredFlag, clearTimerExpiredFlag, router]);
+  }, [isHydrated, settings.hasSeenWelcome, segments, router]);
 
   if (!isHydrated) {
     return (
@@ -38,18 +40,28 @@ function RootNavigator() {
       >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
-          name="sos-active"
+          name="welcome"
           options={{
-            presentation: 'fullScreenModal',
             animation: 'fade',
             gestureEnabled: false,
           }}
         />
         <Stack.Screen
-          name="alert/[id]"
+          name="record/[id]"
           options={{
             headerShown: true,
-            title: 'Alert Details',
+            title: 'Record Details',
+            headerStyle: { backgroundColor: colors.surface },
+            headerTintColor: colors.text,
+            headerShadowVisible: false,
+          }}
+        />
+        <Stack.Screen
+          name="record/form"
+          options={{
+            headerShown: true,
+            title: 'Notification Record',
+            presentation: 'modal',
             headerStyle: { backgroundColor: colors.surface },
             headerTintColor: colors.text,
             headerShadowVisible: false,
@@ -63,7 +75,7 @@ function RootNavigator() {
 function ThemedRoot() {
   const { settings } = useAlertia();
   return (
-    <ThemeProvider preference={settings.theme}>
+    <ThemeProvider preference={settings.theme} largeText={settings.largeText}>
       <RootNavigator />
     </ThemeProvider>
   );

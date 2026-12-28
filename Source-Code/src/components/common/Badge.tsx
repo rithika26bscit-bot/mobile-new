@@ -3,7 +3,14 @@ import { StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { radius, spacing, typography } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 
-export type BadgeTone = 'primary' | 'danger' | 'warning' | 'success' | 'info' | 'neutral';
+export type BadgeTone =
+  | 'blue'
+  | 'purple'
+  | 'indigo'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'neutral';
 
 interface BadgeProps {
   label: string;
@@ -11,15 +18,16 @@ interface BadgeProps {
   style?: ViewStyle;
 }
 
-export function Badge({ label, tone = 'neutral', style }: BadgeProps) {
+export function Badge({ label, tone = 'blue', style }: BadgeProps) {
   const { colors } = useTheme();
 
   const palette: Record<BadgeTone, { bg: string; fg: string }> = {
-    primary: { bg: colors.primarySoft, fg: colors.primary },
-    danger: { bg: colors.dangerSoft, fg: colors.danger },
-    warning: { bg: colors.warningSoft, fg: colors.warning },
+    blue: { bg: colors.primarySoft, fg: colors.primary },
+    purple: { bg: colors.secondarySoft, fg: colors.secondary },
+    indigo: { bg: colors.indigoSoft, fg: colors.indigo },
     success: { bg: colors.successSoft, fg: colors.success },
-    info: { bg: colors.infoSoft, fg: colors.info },
+    warning: { bg: colors.warningSoft, fg: colors.warning },
+    danger: { bg: colors.dangerSoft, fg: colors.danger },
     neutral: { bg: colors.surfaceMuted, fg: colors.textSecondary },
   };
 
@@ -37,7 +45,7 @@ export function Badge({ label, tone = 'neutral', style }: BadgeProps) {
 const styles = StyleSheet.create({
   badge: {
     paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
+    paddingVertical: 4,
     borderRadius: radius.full,
     alignSelf: 'flex-start',
   },
