@@ -41,7 +41,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="records"
         options={{
-          title: 'Records',
+          title: 'Saved',
           tabBarBadge: summaryStats.needsInfo > 0 ? summaryStats.needsInfo : undefined,
           tabBarBadgeStyle: {
             backgroundColor: colors.secondary,

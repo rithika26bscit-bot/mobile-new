@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { radius, spacing, typography } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
-import { NotificationRecord } from '../../types';
+import { NotificationRecord, RecordCategory } from '../../types';
 import {
   formatRelativeTime,
   getDeliveryLabel,
@@ -16,10 +16,35 @@ import { ProgressBar } from '../common/ProgressBar';
 interface RecordCardProps {
   record: NotificationRecord;
   onPress: () => void;
+  onQuickToggleComplete?: () => void;
 }
 
-export function RecordCard({ record, onPress }: RecordCardProps) {
+const CATEGORY_ICON_MAP: Record<RecordCategory, keyof typeof Ionicons.glyphMap> = {
+  Classes: 'school-outline',
+  Exams: 'ribbon-outline',
+  Assignments: 'document-text-outline',
+  Finance: 'wallet-outline',
+  Health: 'heart-outline',
+  Personal: 'sparkles-outline',
+  System: 'settings-outline',
+};
+
+export function RecordCard({
+  record,
+  onPress,
+  onQuickToggleComplete,
+}: RecordCardProps) {
   const { colors, scaleText } = useTheme();
+
+  const categoryTone: Record<RecordCategory, { bg: string; fg: string; stripe: string }> = {
+    Classes: { bg: colors.primarySoft, fg: colors.primary, stripe: colors.primary },
+    Exams: { bg: colors.dangerSoft, fg: colors.danger, stripe: colors.danger },
+    Assignments: { bg: colors.secondarySoft, fg: colors.secondary, stripe: colors.secondary },
+    Finance: { bg: colors.warningSoft, fg: colors.warning, stripe: colors.warning },
+    Health: { bg: colors.successSoft, fg: colors.success, stripe: colors.success },
+    Personal: { bg: colors.indigoSoft, fg: colors.indigo, stripe: colors.indigo },
+    System: { bg: colors.infoSoft, fg: colors.info, stripe: colors.info },
+  };
 
   const statusTone: Record<NotificationRecord['status'], BadgeTone> = {
     active: 'success',
@@ -34,6 +59,8 @@ export function RecordCard({ record, onPress }: RecordCardProps) {
     low: 'purple',
   };
 
+  const catStyle = categoryTone[record.category] ?? categoryTone.Personal;
+  const isCompleted = record.status === 'active';
   const doneCount = record.checklist.filter((c) => c.completed).length;
   const totalCount = record.checklist.length;
   const percent = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 100;
@@ -48,71 +75,137 @@ export function RecordCard({ record, onPress }: RecordCardProps) {
           borderColor:
             record.status === 'needs_info' ? colors.warning : colors.border,
           shadowColor: colors.cardShadow,
-          opacity: pressed ? 0.82 : 1,
+          opacity: pressed ? 0.86 : 1,
         },
       ]}
     >
-      <View style={styles.topRow}>
-        <View style={[styles.iconBox, { backgroundColor: colors.indigoSoft }]}>
-          <Ionicons name="notifications" size={20} color={colors.indigo} />
+      {/* Colourful left accent stripe */}
+      <View style={[styles.accentStripe, { backgroundColor: catStyle.stripe }]} />
+
+      <View style={styles.inner}>
+        {/* Header with category icon, title & chevron */}
+        <View style={styles.topRow}>
+          <View style={[styles.iconBox, { backgroundColor: catStyle.bg }]}>
+            <Ionicons
+              name={CATEGORY_ICON_MAP[record.category]}
+              size={22}
+              color={catStyle.fg}
+            />
+          </View>
+          <View style={styles.titleWrap}>
+            <Text
+              style={[typography.heading, { color: colors.text, fontSize: scaleText(16) }]}
+              numberOfLines={1}
+            >
+              {record.title}
+            </Text>
+            <Text
+              style={[typography.caption, { color: colors.textMuted, fontSize: scaleText(12) }]}
+              numberOfLines={1}
+            >
+              {record.category} · {record.sourceApp}
+            </Text>
+          </View>
+          <View style={[styles.categoryDot, { backgroundColor: catStyle.bg }]}>
+            <Text style={[typography.micro, { color: catStyle.fg }]}>
+              {record.priority === 'high' ? '★' : '●'}
+            </Text>
+          </View>
         </View>
-        <View style={styles.titleWrap}>
+
+        {/* Description preview */}
+        {record.description?.trim() ? (
           <Text
-            style={[typography.heading, { color: colors.text, fontSize: scaleText(16) }]}
-            numberOfLines={1}
+            style={[typography.caption, { color: colors.textSecondary, fontSize: scaleText(13), lineHeight: 19 }]}
+            numberOfLines={2}
           >
-            {record.title}
+            {record.description.trim()}
           </Text>
-          <Text
-            style={[typography.caption, { color: colors.textMuted, fontSize: scaleText(13) }]}
-            numberOfLines={1}
-          >
-            {record.sourceApp} · {record.category}
-          </Text>
+        ) : null}
+
+        {/* Scheduled Date & Time Pill */}
+        {record.scheduledDate || record.scheduledTime ? (
+          <View style={styles.scheduleWrap}>
+            {record.scheduledDate ? (
+              <View style={[styles.infoPill, { backgroundColor: colors.surfaceSky }]}>
+                <Ionicons name="calendar-outline" size={13} color={colors.primary} />
+                <Text style={[typography.caption, { color: colors.primaryDark, fontWeight: '700', fontSize: 12 }]}>
+                  {record.scheduledDate}
+                </Text>
+              </View>
+            ) : null}
+            {record.scheduledTime ? (
+              <View style={[styles.infoPill, { backgroundColor: colors.surfaceLavender }]}>
+                <Ionicons name="time-outline" size={13} color={colors.secondary} />
+                <Text style={[typography.caption, { color: colors.secondaryDark, fontWeight: '700', fontSize: 12 }]}>
+                  {record.scheduledTime}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
+        {/* Badges */}
+        <View style={styles.badgeRow}>
+          <Badge label={getStatusLabel(record.status)} tone={statusTone[record.status]} />
+          <Badge label={`${getPriorityLabel(record.priority)}`} tone={priorityTone[record.priority]} />
+          <Badge label={getDeliveryLabel(record.deliveryMode)} tone="indigo" />
         </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-      </View>
 
-      <View style={styles.badgeRow}>
-        <Badge label={getStatusLabel(record.status)} tone={statusTone[record.status]} />
-        <Badge label={`${getPriorityLabel(record.priority)} priority`} tone={priorityTone[record.priority]} />
-        <Badge label={getDeliveryLabel(record.deliveryMode)} tone="purple" />
-      </View>
-
-      {record.scheduledDate || record.scheduledTime ? (
-        <View style={styles.scheduleRow}>
-          <Ionicons name="calendar-outline" size={14} color={colors.indigo} />
-          <Text style={[typography.caption, { color: colors.indigo, fontWeight: '700' }]}>
-            {[record.scheduledDate, record.scheduledTime].filter(Boolean).join(' · ')}
-          </Text>
+        {/* Checklist Progress */}
+        <View style={styles.progressSection}>
+          <View style={styles.progressMeta}>
+            <Text style={[typography.caption, { color: colors.textSecondary, fontWeight: '700', fontSize: 12 }]}>
+              {doneCount === totalCount
+                ? 'Checklist complete ✓'
+                : `${totalCount - doneCount} detail${totalCount - doneCount === 1 ? '' : 's'} remaining`}
+            </Text>
+            <Text style={[typography.caption, { color: colors.textMuted, fontSize: 12 }]}>
+              {formatRelativeTime(record.updatedAt)}
+            </Text>
+          </View>
+          <ProgressBar
+            percent={percent}
+            color={percent === 100 ? colors.success : catStyle.stripe}
+            height={7}
+          />
         </View>
-      ) : null}
 
-      {record.description?.trim() ? (
-        <Text
-          style={[typography.caption, { color: colors.textSecondary, fontSize: scaleText(13) }]}
-          numberOfLines={2}
-        >
-          {record.description.trim()}
-        </Text>
-      ) : null}
-
-      <View style={styles.progressSection}>
-        <View style={styles.progressMeta}>
-          <Text style={[typography.caption, { color: colors.textSecondary, fontWeight: '600' }]}>
-            {doneCount === totalCount
-              ? 'All info complete'
-              : `${totalCount - doneCount} detail${totalCount - doneCount === 1 ? '' : 's'} needed`}
-          </Text>
-          <Text style={[typography.caption, { color: colors.textMuted }]}>
-            Updated {formatRelativeTime(record.updatedAt)}
-          </Text>
+        {/* Action footer */}
+        <View style={[styles.footerRow, { borderTopColor: colors.border }]}>
+          {onQuickToggleComplete ? (
+            <Pressable
+              onPress={(e) => {
+                e.stopPropagation?.();
+                onQuickToggleComplete();
+              }}
+              hitSlop={6}
+              style={styles.footerAction}
+            >
+              <Ionicons
+                name={isCompleted ? 'checkmark-circle' : 'checkmark-circle-outline'}
+                size={16}
+                color={isCompleted ? colors.success : colors.primary}
+              />
+              <Text
+                style={[
+                  typography.caption,
+                  { color: isCompleted ? colors.success : colors.primary, fontWeight: '700' },
+                ]}
+              >
+                {isCompleted ? 'Completed' : 'Mark Done'}
+              </Text>
+            </Pressable>
+          ) : (
+            <View />
+          )}
+          <View style={styles.footerAction}>
+            <Text style={[typography.caption, { color: colors.secondary, fontWeight: '700' }]}>
+              View Details
+            </Text>
+            <Ionicons name="chevron-forward" size={15} color={colors.secondary} />
+          </View>
         </View>
-        <ProgressBar
-          percent={percent}
-          color={percent === 100 ? colors.success : colors.secondary}
-          height={7}
-        />
       </View>
     </Pressable>
   );
@@ -120,15 +213,23 @@ export function RecordCard({ record, onPress }: RecordCardProps) {
 
 const styles = StyleSheet.create({
   card: {
+    flexDirection: 'row',
     borderRadius: radius.lg,
     borderWidth: 1,
+    overflow: 'hidden',
+    marginBottom: spacing.md + 2,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    elevation: 3,
+  },
+  accentStripe: {
+    width: 6,
+  },
+  inner: {
+    flex: 1,
     padding: spacing.lg,
-    marginBottom: spacing.md,
-    gap: spacing.md,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 2,
+    gap: spacing.sm + 4,
   },
   topRow: {
     flexDirection: 'row',
@@ -136,9 +237,9 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   iconBox: {
-    width: 42,
-    height: 42,
-    borderRadius: radius.md,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -146,15 +247,30 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
+  categoryDot: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scheduleWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  infoPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: 5,
+    borderRadius: radius.full,
+  },
   badgeRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.xs + 2,
-  },
-  scheduleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
   },
   progressSection: {
     gap: 6,
@@ -163,5 +279,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  footerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    paddingTop: spacing.sm + 2,
+    marginTop: 2,
+  },
+  footerAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
 });
