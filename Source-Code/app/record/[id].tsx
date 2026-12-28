@@ -155,6 +155,32 @@ export default function RecordDetailScreen() {
 
       <SectionHeader title="Details" />
       <AppCard>
+        {record.scheduledDate || record.scheduledTime ? (
+          <>
+            <View style={styles.detailBlock}>
+              <Text style={[typography.caption, { color: colors.primary, fontWeight: '800' }]}>
+                SCHEDULED DATE &amp; TIME
+              </Text>
+              <Text style={[typography.body, { color: colors.text }]}>
+                {[record.scheduledDate, record.scheduledTime].filter(Boolean).join(' · ')}
+              </Text>
+            </View>
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          </>
+        ) : null}
+        {record.description?.trim() ? (
+          <>
+            <View style={styles.detailBlock}>
+              <Text style={[typography.caption, { color: colors.secondary, fontWeight: '800' }]}>
+                DESCRIPTION
+              </Text>
+              <Text style={[typography.body, { color: colors.text }]}>
+                {record.description.trim()}
+              </Text>
+            </View>
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          </>
+        ) : null}
         <View style={styles.detailBlock}>
           <Text style={[typography.caption, { color: colors.indigo, fontWeight: '800' }]}>
             QUIET HOURS

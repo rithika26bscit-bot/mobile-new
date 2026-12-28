@@ -27,11 +27,14 @@ export interface ChecklistItem {
 export interface NotificationRecord {
   id: string;
   title: string;
+  description?: string;
   sourceApp: string;
   category: RecordCategory;
   priority: RecordPriority;
   deliveryMode: DeliveryMode;
   status: RecordStatus;
+  scheduledDate?: string;
+  scheduledTime?: string;
   quietHours: string;
   actionRequired: string;
   notes: string;

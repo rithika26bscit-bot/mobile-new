@@ -75,7 +75,7 @@ function RootNavigator() {
           name="record/form"
           options={{
             headerShown: true,
-            title: 'Notification Record',
+            title: 'Add Notification',
             presentation: 'modal',
             headerStyle: { backgroundColor: colors.surface },
             headerTintColor: colors.text,

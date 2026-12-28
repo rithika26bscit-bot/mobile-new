@@ -79,6 +79,24 @@ export function RecordCard({ record, onPress }: RecordCardProps) {
         <Badge label={getDeliveryLabel(record.deliveryMode)} tone="purple" />
       </View>
 
+      {record.scheduledDate || record.scheduledTime ? (
+        <View style={styles.scheduleRow}>
+          <Ionicons name="calendar-outline" size={14} color={colors.indigo} />
+          <Text style={[typography.caption, { color: colors.indigo, fontWeight: '700' }]}>
+            {[record.scheduledDate, record.scheduledTime].filter(Boolean).join(' · ')}
+          </Text>
+        </View>
+      ) : null}
+
+      {record.description?.trim() ? (
+        <Text
+          style={[typography.caption, { color: colors.textSecondary, fontSize: scaleText(13) }]}
+          numberOfLines={2}
+        >
+          {record.description.trim()}
+        </Text>
+      ) : null}
+
       <View style={styles.progressSection}>
         <View style={styles.progressMeta}>
           <Text style={[typography.caption, { color: colors.textSecondary, fontWeight: '600' }]}>
@@ -132,6 +150,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.xs + 2,
+  },
+  scheduleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   progressSection: {
     gap: 6,

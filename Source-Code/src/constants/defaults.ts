@@ -91,16 +91,24 @@ export function createDefaultChecklist(preset?: Partial<Record<string, boolean>>
 export function getStarterRecords(): NotificationRecord[] {
   const now = Date.now();
   const h = (hoursAgo: number) => new Date(now - hoursAgo * 3600 * 1000).toISOString();
+  const dayStr = (offset: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
 
   return [
     {
       id: 'rec-exam-alerts',
       title: 'Exam Timetable Alerts',
+      description: 'Official exam schedule updates, hall numbers, and timing notices from the college portal.',
       sourceApp: 'College Portal',
       category: 'Exams',
       priority: 'high',
       deliveryMode: 'instant',
       status: 'active',
+      scheduledDate: dayStr(0),
+      scheduledTime: '09:00 AM',
       quietHours: 'Never mute',
       actionRequired: 'Check room number & update study calendar immediately.',
       notes: 'Keep enabled even during quiet hours for last-minute hall changes.',
@@ -111,11 +119,14 @@ export function getStarterRecords(): NotificationRecord[] {
     {
       id: 'rec-lms-assignments',
       title: 'Assignment Deadlines',
+      description: 'Lab records, project milestones, and quiz submission reminders.',
       sourceApp: 'Google Classroom',
       category: 'Assignments',
       priority: 'high',
       deliveryMode: 'scheduled',
       status: 'active',
+      scheduledDate: dayStr(1),
+      scheduledTime: '06:00 PM',
       quietHours: '22:00 – 07:00',
       actionRequired: 'Open task details and log due date in weekly planner.',
       notes: 'Scheduled evening check at 18:00 works best for lab submissions.',
@@ -126,11 +137,14 @@ export function getStarterRecords(): NotificationRecord[] {
     {
       id: 'rec-fee-reminders',
       title: 'Semester Fee Updates',
+      description: 'Tuition payment window, receipt confirmation, and scholarship status alerts.',
       sourceApp: 'Student Finance App',
       category: 'Finance',
       priority: 'normal',
       deliveryMode: 'digest',
       status: 'needs_info',
+      scheduledDate: dayStr(3),
+      scheduledTime: '12:00 PM',
       quietHours: '22:00 – 08:00',
       actionRequired: 'Confirm receipt email and scholarship deadline.',
       notes: 'Need to double-check final payment window with admin office.',
@@ -141,11 +155,14 @@ export function getStarterRecords(): NotificationRecord[] {
     {
       id: 'rec-club-chat',
       title: 'Coding Club Group',
+      description: 'Hackathon links, meetup timings, and workshop announcements.',
       sourceApp: 'WhatsApp',
       category: 'Personal',
       priority: 'low',
       deliveryMode: 'silent',
       status: 'paused',
+      scheduledDate: dayStr(7),
+      scheduledTime: '08:30 PM',
       quietHours: 'During lectures',
       actionRequired: 'Skim hackathon links once a day after classes.',
       notes: 'Temporarily paused during internal exam week.',

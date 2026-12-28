@@ -38,10 +38,13 @@ import { computeSummaryStats } from '../utils/summary';
 
 export interface RecordFormInput {
   title: string;
+  description?: string;
   sourceApp: string;
   category: RecordCategory;
   priority: RecordPriority;
   deliveryMode: DeliveryMode;
+  scheduledDate?: string;
+  scheduledTime?: string;
   quietHours: string;
   actionRequired: string;
   notes: string;
@@ -162,11 +165,14 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
       const record: NotificationRecord = {
         id: generateId('rec'),
         title: input.title.trim(),
-        sourceApp: input.sourceApp.trim(),
+        description: (input.description ?? '').trim(),
+        sourceApp: input.sourceApp.trim() || 'Alertia',
         category: input.category,
         priority: input.priority,
         deliveryMode: input.deliveryMode,
         status,
+        scheduledDate: (input.scheduledDate ?? '').trim(),
+        scheduledTime: (input.scheduledTime ?? '').trim(),
         quietHours: input.quietHours.trim(),
         actionRequired: input.actionRequired.trim(),
         notes: input.notes.trim(),
@@ -198,11 +204,14 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
           return {
             ...rec,
             title: input.title.trim(),
-            sourceApp: input.sourceApp.trim(),
+            description: (input.description ?? rec.description ?? '').trim(),
+            sourceApp: input.sourceApp.trim() || rec.sourceApp,
             category: input.category,
             priority: input.priority,
             deliveryMode: input.deliveryMode,
             status: input.status ?? rec.status,
+            scheduledDate: (input.scheduledDate ?? rec.scheduledDate ?? '').trim(),
+            scheduledTime: (input.scheduledTime ?? rec.scheduledTime ?? '').trim(),
             quietHours: input.quietHours.trim(),
             actionRequired: input.actionRequired.trim(),
             notes: input.notes.trim(),
