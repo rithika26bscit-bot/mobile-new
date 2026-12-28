@@ -10,16 +10,29 @@ import { SectionHeader } from '../../src/components/common/SectionHeader';
 import { CategoryBreakdownCard } from '../../src/components/summary/CategoryBreakdownCard';
 import { StatusKpiGrid } from '../../src/components/summary/StatusKpiGrid';
 import { UpdateLogItem } from '../../src/components/updates/UpdateLogItem';
+import { ROUTES } from '../../src/constants/routes';
 import { radius, spacing, typography } from '../../src/constants/theme';
 import { useAlertia } from '../../src/context/AlertiaContext';
 import { useTheme } from '../../src/context/ThemeContext';
 import { shareTextReport } from '../../src/services/summaryExport';
 import { buildSummaryReportText } from '../../src/utils/summary';
 
-export default function SummaryScreen() {
+function getGreetingPrefix(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+export default function HomeScreen() {
   const router = useRouter();
   const { colors, scaleText } = useTheme();
   const { records, updates, settings, summaryStats } = useAlertia();
+
+  const firstName = settings.studentName.trim().split(' ')[0];
+  const welcomeTitle = firstName
+    ? `${getGreetingPrefix()}, ${firstName}!`
+    : 'Welcome to Alertia!';
 
   const handleShareSummary = () => {
     const report = buildSummaryReportText(records, settings.studentName);
@@ -28,21 +41,24 @@ export default function SummaryScreen() {
 
   return (
     <ScreenContainer>
-      {/* Friendly colourful blue-purple header */}
+      {/* Friendly colourful blue-purple welcome header */}
       <View style={styles.headerRow}>
         <View style={styles.headerText}>
           <Text style={[typography.caption, { color: colors.secondary, fontWeight: '800' }]}>
-            {settings.studentName.trim()
-              ? `HI, ${settings.studentName.trim().toUpperCase()} 👋`
-              : 'WELCOME TO ALERTIA'}
+            {settings.isLoggedIn && settings.userEmail
+              ? `ALERTIA · ${settings.userEmail.toUpperCase()}`
+              : 'ALERTIA HOME'}
           </Text>
-          <Text style={[typography.display, { color: colors.text, fontSize: scaleText(28) }]}>
-            Status Summary
+          <Text style={[typography.display, { color: colors.text, fontSize: scaleText(26) }]}>
+            {welcomeTitle}
+          </Text>
+          <Text style={[typography.caption, { color: colors.textMuted, fontSize: scaleText(13) }]}>
+            Here is your notification summary for today.
           </Text>
         </View>
 
         <Pressable
-          onPress={() => router.push('/record/form')}
+          onPress={() => router.push(ROUTES.RECORD_FORM)}
           accessibilityLabel="Add notification record"
           style={({ pressed }) => [
             styles.addBtn,
@@ -102,8 +118,11 @@ export default function SummaryScreen() {
         </View>
       </View>
 
-      <SectionHeader title="At a Glance" />
-      <StatusKpiGrid stats={summaryStats} />
+      <SectionHeader title="Notification Summary Cards" />
+      <StatusKpiGrid
+        stats={summaryStats}
+        onCardPress={() => router.push(ROUTES.RECORDS)}
+      />
 
       {/* Information needed to proceed highlight */}
       {summaryStats.attentionRecords.length > 0 ? (
