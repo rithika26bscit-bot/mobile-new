@@ -31,6 +31,7 @@ export default function SettingsScreen() {
     records,
     settings,
     updateSettings,
+    logout,
     resetWelcome,
     loadSampleData,
     resetAllData,
@@ -39,6 +40,23 @@ export default function SettingsScreen() {
   const handleReplayWelcome = () => {
     resetWelcome();
     router.replace('/welcome');
+  };
+
+  const handleOpenLogin = () => {
+    router.push('/login');
+  };
+
+  const handleSignOut = () => {
+    Alert.alert('Sign Out?', 'Your records stay saved offline on this device.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Sign Out',
+        onPress: () => {
+          logout();
+          router.replace('/login');
+        },
+      },
+    ]);
   };
 
   const handleShareReport = () => {
@@ -81,7 +99,7 @@ export default function SettingsScreen() {
         Customize colors, readability, defaults, and local data
       </Text>
 
-      <SectionHeader title="Profile" />
+      <SectionHeader title="Account & Profile" />
       <AppCard>
         <Text style={[typography.caption, styles.label, { color: colors.textSecondary }]}>
           Your Name (Optional)
@@ -100,6 +118,24 @@ export default function SettingsScreen() {
             },
           ]}
         />
+        <View style={[styles.accountRow, { borderTopColor: colors.border }]}>
+          <View style={styles.switchCopy}>
+            <Text style={[typography.caption, { color: colors.textMuted, fontWeight: '700' }]}>
+              {settings.isLoggedIn ? 'SIGNED IN AS' : 'GUEST SESSION'}
+            </Text>
+            <Text style={[typography.bodyMedium, { color: colors.text }]} numberOfLines={1}>
+              {settings.isLoggedIn && settings.userEmail
+                ? settings.userEmail
+                : 'Not signed in'}
+            </Text>
+          </View>
+          <Button
+            title={settings.isLoggedIn ? 'Sign Out' : 'Login'}
+            variant={settings.isLoggedIn ? 'outline' : 'primary'}
+            size="sm"
+            onPress={settings.isLoggedIn ? handleSignOut : handleOpenLogin}
+          />
+        </View>
       </AppCard>
 
       <SectionHeader title="Theme & Readability" />
@@ -328,6 +364,15 @@ const styles = StyleSheet.create({
   },
   actionsCard: {
     gap: spacing.md,
+  },
+  accountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    borderTopWidth: 1,
+    paddingTop: spacing.md,
+    marginTop: spacing.md,
   },
   about: {
     alignItems: 'center',

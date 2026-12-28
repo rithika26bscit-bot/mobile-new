@@ -54,6 +54,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   defaultQuietHoursStart: '22:00',
   defaultQuietHoursEnd: '07:00',
   studentName: '',
+  userEmail: '',
+  isLoggedIn: false,
   hasSeenWelcome: false,
 };
 

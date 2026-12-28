@@ -15,7 +15,8 @@ function RootNavigator() {
   useEffect(() => {
     if (!isHydrated) return;
     const onWelcome = segments[0] === 'welcome';
-    if (!settings.hasSeenWelcome && !onWelcome) {
+    const onLogin = segments[0] === 'login';
+    if (!settings.hasSeenWelcome && !onWelcome && !onLogin) {
       router.replace('/welcome');
     }
   }, [isHydrated, settings.hasSeenWelcome, segments, router]);
@@ -44,6 +45,12 @@ function RootNavigator() {
           options={{
             animation: 'fade',
             gestureEnabled: false,
+          }}
+        />
+        <Stack.Screen
+          name="login"
+          options={{
+            animation: 'slide_from_right',
           }}
         />
         <Stack.Screen

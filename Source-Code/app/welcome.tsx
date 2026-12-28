@@ -40,7 +40,7 @@ export default function WelcomeScreen() {
 
   const handleGetStarted = () => {
     markWelcomeSeen();
-    router.replace('/(tabs)');
+    router.push('/login');
   };
 
   const handleReadGuide = () => {

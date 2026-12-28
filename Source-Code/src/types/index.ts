@@ -91,6 +91,8 @@ export interface AppSettings {
   defaultQuietHoursStart: string;
   defaultQuietHoursEnd: string;
   studentName: string;
+  userEmail: string;
+  isLoggedIn: boolean;
   hasSeenWelcome: boolean;
 }
 

@@ -67,6 +67,8 @@ interface AlertiaContextValue {
   togglePrepItem: (itemId: string) => void;
 
   updateSettings: (partial: Partial<AppSettings>) => void;
+  loginWithEmail: (email: string) => void;
+  logout: () => void;
   markWelcomeSeen: () => void;
   resetWelcome: () => void;
   loadSampleData: () => void;
@@ -334,6 +336,28 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
     setSettings((prev) => ({ ...prev, ...partial }));
   }, []);
 
+  const loginWithEmail = useCallback((email: string) => {
+    const cleaned = email.trim().toLowerCase();
+    const localPart = cleaned.split('@')[0] ?? '';
+    const derivedName = localPart
+      ? localPart.replace(/[._-]+/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase())
+      : '';
+    setSettings((prev) => ({
+      ...prev,
+      userEmail: cleaned,
+      studentName: prev.studentName.trim() ? prev.studentName : derivedName,
+      isLoggedIn: true,
+      hasSeenWelcome: true,
+    }));
+  }, []);
+
+  const logout = useCallback(() => {
+    setSettings((prev) => ({
+      ...prev,
+      isLoggedIn: false,
+    }));
+  }, []);
+
   const markWelcomeSeen = useCallback(() => {
     setSettings((prev) => ({ ...prev, hasSeenWelcome: true }));
   }, []);
@@ -378,6 +402,8 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
       toggleGuideTopic,
       togglePrepItem,
       updateSettings,
+      loginWithEmail,
+      logout,
       markWelcomeSeen,
       resetWelcome,
       loadSampleData,
@@ -400,6 +426,8 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
       toggleGuideTopic,
       togglePrepItem,
       updateSettings,
+      loginWithEmail,
+      logout,
       markWelcomeSeen,
       resetWelcome,
       loadSampleData,
