@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from '../../src/components/common/EmptyState';
 import { ScreenContainer } from '../../src/components/common/ScreenContainer';
@@ -10,11 +10,13 @@ import { useAlertia } from '../../src/context/AlertiaContext';
 import { useTheme } from '../../src/context/ThemeContext';
 import { RecordStatus } from '../../src/types';
 
-type FilterStatus = 'all' | RecordStatus;
+type FilterStatus = 'all' | RecordStatus | 'pending' | 'important';
 
 const FILTERS: { key: FilterStatus; label: string }[] = [
   { key: 'all', label: 'All' },
-  { key: 'active', label: 'Active' },
+  { key: 'active', label: 'Completed' },
+  { key: 'pending', label: 'Pending' },
+  { key: 'important', label: 'Important' },
   { key: 'needs_info', label: 'Needs Info' },
   { key: 'paused', label: 'Paused' },
   { key: 'archived', label: 'Archived' },
@@ -22,16 +24,30 @@ const FILTERS: { key: FilterStatus; label: string }[] = [
 
 export default function RecordsScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ filter?: string }>();
   const { colors, scaleText } = useTheme();
   const { records } = useAlertia();
 
   const [filter, setFilter] = useState<FilterStatus>('all');
   const [search, setSearch] = useState('');
 
+  useEffect(() => {
+    const incoming = params.filter as FilterStatus | undefined;
+    if (incoming && FILTERS.some((f) => f.key === incoming)) {
+      setFilter(incoming);
+    }
+  }, [params.filter]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return records.filter((rec) => {
-      if (filter !== 'all' && rec.status !== filter) return false;
+      if (filter === 'pending') {
+        if (rec.status !== 'needs_info' && rec.status !== 'paused') return false;
+      } else if (filter === 'important') {
+        if (rec.priority !== 'high' || rec.status === 'archived') return false;
+      } else if (filter !== 'all' && rec.status !== filter) {
+        return false;
+      }
       if (!q) return true;
       return (
         rec.title.toLowerCase().includes(q) ||

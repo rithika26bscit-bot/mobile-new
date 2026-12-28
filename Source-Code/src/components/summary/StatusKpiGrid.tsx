@@ -5,16 +5,19 @@ import { radius, spacing, typography } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 import { StatusSummaryStats } from '../../types';
 
+export type DashboardMetricKey = 'total' | 'completed' | 'pending' | 'important';
+
 interface StatusKpiGridProps {
   stats: StatusSummaryStats;
-  onCardPress?: (key: 'total' | 'active' | 'needs_info' | 'high') => void;
+  onCardPress?: (key: DashboardMetricKey) => void;
 }
 
 export function StatusKpiGrid({ stats, onCardPress }: StatusKpiGridProps) {
   const { colors, scaleText } = useTheme();
+  const pendingCount = stats.needsInfo + stats.paused;
 
   const items: {
-    key: 'total' | 'active' | 'needs_info' | 'high';
+    key: DashboardMetricKey;
     label: string;
     subtitle: string;
     value: number;
@@ -24,37 +27,37 @@ export function StatusKpiGrid({ stats, onCardPress }: StatusKpiGridProps) {
   }[] = [
     {
       key: 'total',
-      label: 'Total Alerts',
-      subtitle: 'All organized',
+      label: 'Total Notifications',
+      subtitle: 'All tracked records',
       value: stats.total,
       icon: 'notifications',
       bg: colors.primarySoft,
       fg: colors.primary,
     },
     {
-      key: 'active',
-      label: 'Active & Ready',
-      subtitle: 'Set up clearly',
+      key: 'completed',
+      label: 'Completed',
+      subtitle: 'Active & fully set up',
       value: stats.active,
       icon: 'checkmark-circle',
       bg: colors.successSoft,
       fg: colors.success,
     },
     {
-      key: 'needs_info',
-      label: 'Needs Info',
-      subtitle: 'Missing details',
-      value: stats.needsInfo,
-      icon: 'alert-circle',
+      key: 'pending',
+      label: 'Pending',
+      subtitle: 'Needs info or paused',
+      value: pendingCount,
+      icon: 'time',
       bg: colors.warningSoft,
       fg: colors.warning,
     },
     {
-      key: 'high',
-      label: 'High Priority',
-      subtitle: 'Must not miss',
+      key: 'important',
+      label: 'Important',
+      subtitle: 'High priority alerts',
       value: stats.highPriority,
-      icon: 'flash',
+      icon: 'star',
       bg: colors.secondarySoft,
       fg: colors.secondary,
     },
@@ -86,7 +89,10 @@ export function StatusKpiGrid({ stats, onCardPress }: StatusKpiGridProps) {
             </Text>
           </View>
           <View style={styles.copy}>
-            <Text style={[typography.bodyMedium, { color: colors.text, fontWeight: '700' }]}>
+            <Text
+              style={[typography.bodyMedium, { color: colors.text, fontWeight: '700', fontSize: scaleText(14) }]}
+              numberOfLines={2}
+            >
               {item.label}
             </Text>
             <Text style={[typography.caption, { color: colors.textMuted, fontSize: scaleText(12) }]}>
@@ -133,6 +139,6 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   copy: {
-    gap: 1,
+    gap: 2,
   },
 });

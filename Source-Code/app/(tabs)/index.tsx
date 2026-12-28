@@ -8,7 +8,8 @@ import { ProgressBar } from '../../src/components/common/ProgressBar';
 import { ScreenContainer } from '../../src/components/common/ScreenContainer';
 import { SectionHeader } from '../../src/components/common/SectionHeader';
 import { CategoryBreakdownCard } from '../../src/components/summary/CategoryBreakdownCard';
-import { StatusKpiGrid } from '../../src/components/summary/StatusKpiGrid';
+import { DashboardOverviewBar } from '../../src/components/summary/DashboardOverviewBar';
+import { DashboardMetricKey, StatusKpiGrid } from '../../src/components/summary/StatusKpiGrid';
 import { UpdateLogItem } from '../../src/components/updates/UpdateLogItem';
 import { ROUTES } from '../../src/constants/routes';
 import { radius, spacing, typography } from '../../src/constants/theme';
@@ -37,6 +38,16 @@ export default function HomeScreen() {
   const handleShareSummary = () => {
     const report = buildSummaryReportText(records, settings.studentName);
     void shareTextReport('Alertia Status Summary', report);
+  };
+
+  const handleDashboardCardPress = (key: DashboardMetricKey) => {
+    const filterMap: Record<DashboardMetricKey, string> = {
+      total: 'all',
+      completed: 'active',
+      pending: 'pending',
+      important: 'important',
+    };
+    router.push({ pathname: '/(tabs)/records', params: { filter: filterMap[key] } });
   };
 
   return (
@@ -118,11 +129,12 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      <SectionHeader title="Notification Summary Cards" />
+      <SectionHeader title="Notification Dashboard" />
       <StatusKpiGrid
         stats={summaryStats}
-        onCardPress={() => router.push(ROUTES.RECORDS)}
+        onCardPress={handleDashboardCardPress}
       />
+      <DashboardOverviewBar stats={summaryStats} />
 
       {/* Information needed to proceed highlight */}
       {summaryStats.attentionRecords.length > 0 ? (
