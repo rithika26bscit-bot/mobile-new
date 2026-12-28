@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [58ea843] - 2026-12-28 21:11:53 IST
+
+- **Progression**: `57b3f8d` --> `c632966` --> `58ea843`
+- **Old Commit Hash**: `57b3f8d`
+- **New Commit Hash**: `58ea843`
+- **Timestamp (IST)**: `2026-12-28 21:11:53 IST`
+- **Commit Message**: `feat(notifications): add Add Notification screen with title, description, date, time and category`
+
+### Progression Summary
+Upgraded `Source-Code/app/record/form.tsx` into the **Add Notification** screen featuring **Title**, **Description**, **Date** (with Today / Tomorrow / +3 Days / Next Week quick picks), **Time** (with quick time pills), and **Category** chips.
+Kept advanced organizer options (Source App, Priority, Delivery Mode, Quiet Hours, Extra Notes) inside a clean expandable section so the core form stays effortless and student-friendly.
+Extended `NotificationRecord`, `RecordFormInput`, starter records, and `AlertiaContext` with `description`, `scheduledDate`, and `scheduledTime`.
+Displayed scheduled date/time and description inside `RecordCard.tsx` and `app/record/[id].tsx`, and updated the modal header in `app/_layout.tsx`. Screenshot: screenshot not captured.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/` contains only `.gitkeep`; no `.log` session file exists for this commit.
+Because no keylogger recording was present, typed-input comparison could not be performed.
+Changes directly implement Prompt 9 requesting an Add Notification screen with title, description, date, time, and category fields.
+No logs were fabricated or reused from earlier template commits.
+
+---
+
 ## [57b3f8d] - 2026-12-28 21:06:22 IST
 
 - **Progression**: `e2a28d7` --> `5886cca` --> `57b3f8d`
