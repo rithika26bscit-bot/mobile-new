@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [57b3f8d] - 2026-12-28 21:06:22 IST
+
+- **Progression**: `e2a28d7` --> `5886cca` --> `57b3f8d`
+- **Old Commit Hash**: `e2a28d7`
+- **New Commit Hash**: `57b3f8d`
+- **Timestamp (IST)**: `2026-12-28 21:06:22 IST`
+- **Commit Message**: `feat(dashboard): display Total, Completed, Pending and Important notifications`
+
+### Progression Summary
+Updated `StatusKpiGrid.tsx` to display the exact four dashboard cards: **Total Notifications**, **Completed**, **Pending**, and **Important** with icons, subtitles, and tap-to-filter navigation.
+Added `DashboardOverviewBar.tsx` featuring a visual stacked completion bar with percentage legend across Completed, Pending, and Important notifications.
+Wired interactive dashboard card taps in `app/(tabs)/index.tsx` to pass filter params (`all`, `active`, `pending`, `important`) into `app/(tabs)/records.tsx`.
+Added matching `Completed`, `Pending`, and `Important` filter chips in `records.tsx` so every dashboard metric opens its exact filtered record view. Screenshot: screenshot not captured.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/` contains only `.gitkeep`; no `.log` session file exists for this commit.
+Because no keylogger recording was present, typed-input comparison could not be performed.
+Changes directly implement Prompt 8 requesting a dashboard showing Total Notifications, Completed, Pending, and Important notifications.
+No logs were fabricated or reused from earlier template commits.
+
+---
+
 ## [e2a28d7] - 2026-12-28 21:03:48 IST
 
 - **Progression**: `be0f683` --> `d8296ed` --> `e2a28d7`
