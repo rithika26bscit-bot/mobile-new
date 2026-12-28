@@ -17,6 +17,7 @@ interface RecordCardProps {
   record: NotificationRecord;
   onPress: () => void;
   onEdit?: () => void;
+  onDelete?: () => void;
   onQuickToggleComplete?: () => void;
 }
 
@@ -34,6 +35,7 @@ export function RecordCard({
   record,
   onPress,
   onEdit,
+  onDelete,
   onQuickToggleComplete,
 }: RecordCardProps) {
   const { colors, scaleText } = useTheme();
@@ -216,6 +218,23 @@ export function RecordCard({
                 </Text>
               </Pressable>
             ) : null}
+
+            {onDelete ? (
+              <Pressable
+                onPress={(e) => {
+                  e.stopPropagation?.();
+                  onDelete();
+                }}
+                hitSlop={6}
+                accessibilityLabel={`Delete ${record.title}`}
+                style={styles.footerAction}
+              >
+                <Ionicons name="trash-outline" size={16} color={colors.danger} />
+                <Text style={[typography.caption, { color: colors.danger, fontWeight: '700' }]}>
+                  Delete
+                </Text>
+              </Pressable>
+            ) : null}
           </View>
 
           <View style={styles.footerAction}>
@@ -310,7 +329,7 @@ const styles = StyleSheet.create({
   footerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.lg,
+    gap: spacing.md,
   },
   footerAction: {
     flexDirection: 'row',

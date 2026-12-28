@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from '../../src/components/common/EmptyState';
@@ -35,11 +35,29 @@ export default function SavedNotificationsScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ filter?: string }>();
   const { colors, scaleText } = useTheme();
-  const { records, summaryStats, changeRecordStatus } = useAlertia();
+  const { records, summaryStats, changeRecordStatus, deleteRecord } = useAlertia();
 
   const [filter, setFilter] = useState<FilterStatus>('all');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [search, setSearch] = useState('');
+
+  const handleDeleteRecord = (id: string, title: string) => {
+    Alert.alert(
+      'Delete Notification?',
+      `Are you sure you want to delete "${title}"? This cannot be undone.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            deleteRecord(id);
+            Alert.alert('Deleted', `"${title}" has been removed from Alertia.`);
+          },
+        },
+      ]
+    );
+  };
 
   useEffect(() => {
     const incoming = params.filter as FilterStatus | undefined;
@@ -231,6 +249,7 @@ export default function SavedNotificationsScreen() {
               onEdit={() =>
                 router.push({ pathname: '/record/form', params: { id: rec.id } })
               }
+              onDelete={() => handleDeleteRecord(rec.id, rec.title)}
               onQuickToggleComplete={() =>
                 changeRecordStatus(
                   rec.id,

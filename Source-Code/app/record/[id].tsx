@@ -76,17 +76,23 @@ export default function RecordDetailScreen() {
   };
 
   const handleDelete = () => {
-    Alert.alert('Delete Record?', `Remove "${record.title}" from Alertia?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          deleteRecord(record.id);
-          router.back();
+    Alert.alert(
+      'Delete Notification?',
+      `Are you sure you want to delete "${record.title}"? This cannot be undone.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            const title = record.title;
+            deleteRecord(record.id);
+            router.back();
+            Alert.alert('Deleted', `"${title}" has been removed from Alertia.`);
+          },
         },
-      },
-    ]);
+      ]
+    );
   };
 
   return (
@@ -260,7 +266,7 @@ export default function RecordDetailScreen() {
           }
         />
         <Button
-          title="Delete Record"
+          title="Delete Notification"
           icon="trash-outline"
           variant="danger"
           fullWidth
