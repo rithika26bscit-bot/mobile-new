@@ -13,7 +13,8 @@ Alertia is a clean, colourful, student-friendly Android app built with **React N
 ## Features
 
 - **Welcome Screen (`app/welcome.tsx`)**: Greets users with the **Alertia** brand emblem, tagline *"Never Miss an important Notification"*, quick feature highlights, and direct buttons to **Get Started** (opens Login) or **Explore Quick Guide First**. Replayable anytime from Settings.
-- **Login Screen (`app/login.tsx`)**: Student-friendly blue/purple/white login screen with **Email** and **Password** inputs (with show/hide password toggle and inline validation), **Login** button, offline local session persistence, and **Continue as Guest** option.
+- **Login Screen (`app/login.tsx`)**: Student-friendly blue/purple/white login screen with **Email** and **Password** inputs (with show/hide password toggle and inline validation), **Login** button, link to Registration, offline local session persistence, and **Continue as Guest** option.
+- **Registration Screen (`app/register.tsx`)**: Account creation form with **Full Name**, **Email**, **Password**, and **Confirm Password** fields (show/hide toggles, match check, and inline validation) linking cleanly back to Login.
 - **Status Summary Dashboard (`app/(tabs)/index.tsx`)**: Blue-to-purple readiness hero card, KPI metrics (`Total`, `Active`, `Needs Info`, `High Priority`), **"Information Needed to Proceed"** attention list, category breakdown bars, recent update preview, and one-tap **Share Summary**.
 - **Notification Records (`app/(tabs)/records.tsx`)**: Searchable, filterable list (`All`, `Active`, `Needs Info`, `Paused`, `Archived`) with priority/delivery badges and checklist completion progress.
 - **Guided Add / Edit Form (`app/record/form.tsx`)**: Clear plain-English helper hints inside every field explaining what information is needed.

@@ -68,6 +68,7 @@ interface AlertiaContextValue {
 
   updateSettings: (partial: Partial<AppSettings>) => void;
   loginWithEmail: (email: string) => void;
+  registerUser: (name: string, email: string) => void;
   logout: () => void;
   markWelcomeSeen: () => void;
   resetWelcome: () => void;
@@ -351,6 +352,16 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const registerUser = useCallback((name: string, email: string) => {
+    setSettings((prev) => ({
+      ...prev,
+      studentName: name.trim(),
+      userEmail: email.trim().toLowerCase(),
+      isLoggedIn: true,
+      hasSeenWelcome: true,
+    }));
+  }, []);
+
   const logout = useCallback(() => {
     setSettings((prev) => ({
       ...prev,
@@ -403,6 +414,7 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
       togglePrepItem,
       updateSettings,
       loginWithEmail,
+      registerUser,
       logout,
       markWelcomeSeen,
       resetWelcome,
@@ -427,6 +439,7 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
       togglePrepItem,
       updateSettings,
       loginWithEmail,
+      registerUser,
       logout,
       markWelcomeSeen,
       resetWelcome,

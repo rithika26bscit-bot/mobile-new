@@ -269,8 +269,18 @@ export default function LoginScreen() {
             </View>
           </View>
 
-          {/* Secondary guest option */}
+          {/* Secondary register & guest options */}
           <View style={styles.secondaryActions}>
+            <View style={styles.registerRow}>
+              <Text style={[typography.caption, { color: colors.textSecondary, fontSize: scaleText(14) }]}>
+                Don&apos;t have an account?
+              </Text>
+              <Pressable onPress={() => router.push('/register')} hitSlop={8}>
+                <Text style={[typography.bodyMedium, { color: colors.secondary, fontWeight: '800', fontSize: scaleText(14) }]}>
+                  Register
+                </Text>
+              </Pressable>
+            </View>
             <Button
               title="Continue as Guest"
               variant="ghost"
@@ -394,5 +404,11 @@ const styles = StyleSheet.create({
   secondaryActions: {
     marginTop: spacing.lg,
     alignItems: 'center',
+    gap: spacing.xs,
+  },
+  registerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
 });

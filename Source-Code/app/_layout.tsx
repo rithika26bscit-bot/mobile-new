@@ -16,7 +16,8 @@ function RootNavigator() {
     if (!isHydrated) return;
     const onWelcome = segments[0] === 'welcome';
     const onLogin = segments[0] === 'login';
-    if (!settings.hasSeenWelcome && !onWelcome && !onLogin) {
+    const onRegister = segments[0] === 'register';
+    if (!settings.hasSeenWelcome && !onWelcome && !onLogin && !onRegister) {
       router.replace('/welcome');
     }
   }, [isHydrated, settings.hasSeenWelcome, segments, router]);
@@ -49,6 +50,12 @@ function RootNavigator() {
         />
         <Stack.Screen
           name="login"
+          options={{
+            animation: 'slide_from_right',
+          }}
+        />
+        <Stack.Screen
+          name="register"
           options={{
             animation: 'slide_from_right',
           }}
