@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2cff207] - 2026-12-28 20:58:14 IST
+
+- **Progression**: `2ea655e` --> `8f62a97` --> `2cff207`
+- **Old Commit Hash**: `2ea655e`
+- **New Commit Hash**: `2cff207`
+- **Timestamp (IST)**: `2026-12-28 20:58:14 IST`
+- **Commit Message**: `feat(auth): add Alertia registration screen`
+
+### Progression Summary
+Added `Source-Code/app/register.tsx` matching Alertia's colourful blue, purple, and white student-friendly theme.
+Included **Full Name**, **Email Address**, **Password**, and **Confirm Password** fields with icons, show/hide eye toggles, password match validation, and a vibrant purple **Create Account** button.
+Extended `AlertiaContext` with `registerUser(name, email)` to store the local student profile and sign the user in immediately via `AsyncStorage`.
+Registered `/register` in `_layout.tsx`, added the *"Don't have an account? Register"* link on `login.tsx`, and updated `Source-Code/README.md`. Screenshot: screenshot not captured.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/` contains only `.gitkeep`; no `.log` session file exists for this commit.
+Because no keylogger recording was present, typed-input comparison could not be performed.
+Changes directly implement Prompt 5 requesting a Registration Screen with name, email, password, and confirm password fields.
+No logs were fabricated or reused from earlier template commits.
+
+---
+
 ## [2ea655e] - 2026-12-28 20:55:39 IST
 
 - **Progression**: `0d03524` --> `9c1aaa4` --> `2ea655e`
