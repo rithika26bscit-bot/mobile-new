@@ -167,20 +167,28 @@ export function RecordCard({
                   onQuickToggleComplete();
                 }}
                 hitSlop={6}
-                style={styles.footerAction}
+                accessibilityLabel={
+                  isCompleted ? 'Mark notification as Pending' : 'Mark notification as Completed'
+                }
+                style={[
+                  styles.statusTogglePill,
+                  {
+                    backgroundColor: isCompleted ? colors.successSoft : colors.warningSoft,
+                  },
+                ]}
               >
                 <Ionicons
-                  name={isCompleted ? 'checkmark-circle' : 'checkmark-circle-outline'}
-                  size={16}
-                  color={isCompleted ? colors.success : colors.primary}
+                  name={isCompleted ? 'checkmark-circle' : 'time-outline'}
+                  size={15}
+                  color={isCompleted ? colors.success : colors.warning}
                 />
                 <Text
                   style={[
                     typography.caption,
-                    { color: isCompleted ? colors.success : colors.primary, fontWeight: '700' },
+                    { color: isCompleted ? colors.success : colors.warning, fontWeight: '800', fontSize: 12 },
                   ]}
                 >
-                  {isCompleted ? 'Completed' : 'Mark Done'}
+                  {isCompleted ? 'Completed' : 'Pending'}
                 </Text>
               </Pressable>
             ) : null}
@@ -317,5 +325,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
+  },
+  statusTogglePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 5,
+    borderRadius: radius.full,
   },
 });

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { AppCard } from '../../src/components/common/AppCard';
 import { Badge, BadgeTone } from '../../src/components/common/Badge';
 import { Button } from '../../src/components/common/Button';
@@ -114,7 +115,70 @@ export default function RecordDetailScreen() {
         </Text>
       </AppCard>
 
-      <SectionHeader title="Quick Status Update" />
+      <SectionHeader title="Pending / Completed Status" />
+      <View style={styles.toggleCardRow}>
+        <Pressable
+          onPress={() => changeRecordStatus(record.id, 'needs_info')}
+          style={[
+            styles.bigToggleBtn,
+            {
+              backgroundColor:
+                record.status === 'needs_info' ? colors.warning : colors.surface,
+              borderColor:
+                record.status === 'needs_info' ? colors.warning : colors.border,
+            },
+          ]}
+        >
+          <Ionicons
+            name="time-outline"
+            size={20}
+            color={record.status === 'needs_info' ? '#FFFFFF' : colors.warning}
+          />
+          <Text
+            style={[
+              typography.bodyMedium,
+              {
+                color: record.status === 'needs_info' ? '#FFFFFF' : colors.text,
+                fontWeight: '800',
+              },
+            ]}
+          >
+            Pending
+          </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => changeRecordStatus(record.id, 'active')}
+          style={[
+            styles.bigToggleBtn,
+            {
+              backgroundColor:
+                record.status === 'active' ? colors.success : colors.surface,
+              borderColor:
+                record.status === 'active' ? colors.success : colors.border,
+            },
+          ]}
+        >
+          <Ionicons
+            name="checkmark-circle-outline"
+            size={20}
+            color={record.status === 'active' ? '#FFFFFF' : colors.success}
+          />
+          <Text
+            style={[
+              typography.bodyMedium,
+              {
+                color: record.status === 'active' ? '#FFFFFF' : colors.text,
+                fontWeight: '800',
+              },
+            ]}
+          >
+            Completed
+          </Text>
+        </Pressable>
+      </View>
+
+      <SectionHeader title="All Status Options" />
       <View style={styles.statusRow}>
         {RECORD_STATUSES.map((opt) => {
           const active = record.status === opt.key;
@@ -295,6 +359,20 @@ const styles = StyleSheet.create({
   statusRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  toggleCardRow: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  bigToggleBtn: {
+    flex: 1,
+    height: 50,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: spacing.sm,
   },
   statusPill: {

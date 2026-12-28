@@ -42,7 +42,7 @@ export default function SavedNotificationsScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ filter?: string; category?: string }>();
   const { colors, scaleText } = useTheme();
-  const { records, summaryStats, changeRecordStatus, deleteRecord } = useAlertia();
+  const { records, summaryStats, togglePendingCompleted, deleteRecord } = useAlertia();
 
   const [filter, setFilter] = useState<FilterStatus>('all');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
@@ -390,12 +390,7 @@ export default function SavedNotificationsScreen() {
                 router.push({ pathname: '/record/form', params: { id: rec.id } })
               }
               onDelete={() => handleDeleteRecord(rec.id, rec.title)}
-              onQuickToggleComplete={() =>
-                changeRecordStatus(
-                  rec.id,
-                  rec.status === 'active' ? 'needs_info' : 'active'
-                )
-              }
+              onQuickToggleComplete={() => togglePendingCompleted(rec.id)}
             />
           ))
         ) : (

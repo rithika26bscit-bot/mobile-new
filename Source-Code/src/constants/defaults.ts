@@ -41,8 +41,8 @@ export const DELIVERY_MODES: { key: DeliveryMode; label: string; hint: string }[
 ];
 
 export const RECORD_STATUSES: { key: RecordStatus; label: string }[] = [
-  { key: 'active', label: 'Active' },
-  { key: 'needs_info', label: 'Needs Info' },
+  { key: 'needs_info', label: 'Pending' },
+  { key: 'active', label: 'Completed' },
   { key: 'paused', label: 'Paused' },
   { key: 'archived', label: 'Archived' },
 ];

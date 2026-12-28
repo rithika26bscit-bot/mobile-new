@@ -31,9 +31,9 @@ export function formatFullDateTime(isoString: string): string {
 export function getStatusLabel(status: RecordStatus): string {
   switch (status) {
     case 'active':
-      return 'Active';
+      return 'Completed';
     case 'needs_info':
-      return 'Needs Info';
+      return 'Pending';
     case 'paused':
       return 'Paused';
     case 'archived':
