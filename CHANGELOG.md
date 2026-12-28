@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [acea369] - 2026-12-28 21:58:52 IST
+
+- **Progression**: `c10ce7f` --> `c44de80` --> `acea369`
+- **Old Commit Hash**: `c10ce7f`
+- **New Commit Hash**: `acea369`
+- **Timestamp (IST)**: `2026-12-28 21:58:52 IST`
+- **Commit Message**: `feat(important): add star toggle to mark and unmark important notifications`
+
+### Progression Summary
+Added `toggleImportant(id)` in `AlertiaContext.tsx` to toggle notifications between Important (`high` priority) and normal, updating timestamps and logging clear entries in the Updates timeline.
+Replaced the static corner dot in `RecordCard.tsx` with an interactive **Star icon button** (`star` filled amber when Important / `star-outline` when normal).
+Wired `onToggleImportant` on both the **Saved Notifications** screen (`records.tsx`) and **Home** search results (`index.tsx`), and added a matching Star toggle button inside the **Detail** header card (`app/record/[id].tsx`). Screenshot: screenshot not captured.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/` contains only `.gitkeep`; no `.log` session file exists for this commit.
+Because no keylogger recording was present, typed-input comparison could not be performed.
+Changes directly implement Prompt 18 requesting an option to mark and unmark important notifications using a star icon.
+No logs were fabricated or reused from earlier template commits.
+
+---
+
 ## [c10ce7f] - 2026-12-28 21:56:58 IST
 
 - **Progression**: `b4abf0a` --> `b80daa9` --> `c10ce7f`
