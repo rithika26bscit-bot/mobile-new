@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e6c1d65] - 2026-12-28 19:55:51 IST
+
+- **Progression**: `050b375` --> `e6c1d65`
+- **Old Commit Hash**: `050b375`
+- **New Commit Hash**: `e6c1d65`
+- **Timestamp (IST)**: `2026-12-28 19:55:51 IST`
+- **Commit Message**: `feat(app): add initial Alertia React Native Expo project in Source-Code`
+
+### Progression Summary
+Added the complete Alertia personal safety and emergency alert app built with React Native, Expo, Expo Router, and TypeScript under `Source-Code/` (43 files).
+Implemented five tab screens (`Alertia` dashboard, `Timer`, `Contacts`, `History`, `Settings`), full-screen cancelable SOS countdown/active screen (`app/sos-active.tsx`), and alert detail view (`app/alert/[id].tsx`).
+Added modular `src/` architecture covering light/dark/system theming, offline-first `AsyncStorage` persistence, GPS location service, SMS/call/share helpers, and reusable UI components.
+Generated Alertia PNG app icon assets (`icon.png`, `adaptive-icon.png`, `splash-icon.png`, `favicon.png`), configured `app.json` (`com.alertia.app`) and `eas.json`, and updated `Source-Code/README.md`. Screenshot: screenshot not captured.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/` contains only `.gitkeep`; no `.log` session file exists for this commit.
+Because no keylogger recording was present, no typed-input comparison could be performed.
+Changes were driven by the interactive session creating Alertia in `Source-Code/` and performing the STEP 1 audit.
+No logs were fabricated or reused from earlier template commits.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
