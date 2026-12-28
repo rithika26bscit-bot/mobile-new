@@ -16,6 +16,7 @@ import { ProgressBar } from '../common/ProgressBar';
 interface RecordCardProps {
   record: NotificationRecord;
   onPress: () => void;
+  onEdit?: () => void;
   onQuickToggleComplete?: () => void;
 }
 
@@ -32,6 +33,7 @@ const CATEGORY_ICON_MAP: Record<RecordCategory, keyof typeof Ionicons.glyphMap> 
 export function RecordCard({
   record,
   onPress,
+  onEdit,
   onQuickToggleComplete,
 }: RecordCardProps) {
   const { colors, scaleText } = useTheme();
@@ -173,35 +175,52 @@ export function RecordCard({
 
         {/* Action footer */}
         <View style={[styles.footerRow, { borderTopColor: colors.border }]}>
-          {onQuickToggleComplete ? (
-            <Pressable
-              onPress={(e) => {
-                e.stopPropagation?.();
-                onQuickToggleComplete();
-              }}
-              hitSlop={6}
-              style={styles.footerAction}
-            >
-              <Ionicons
-                name={isCompleted ? 'checkmark-circle' : 'checkmark-circle-outline'}
-                size={16}
-                color={isCompleted ? colors.success : colors.primary}
-              />
-              <Text
-                style={[
-                  typography.caption,
-                  { color: isCompleted ? colors.success : colors.primary, fontWeight: '700' },
-                ]}
+          <View style={styles.footerLeft}>
+            {onQuickToggleComplete ? (
+              <Pressable
+                onPress={(e) => {
+                  e.stopPropagation?.();
+                  onQuickToggleComplete();
+                }}
+                hitSlop={6}
+                style={styles.footerAction}
               >
-                {isCompleted ? 'Completed' : 'Mark Done'}
-              </Text>
-            </Pressable>
-          ) : (
-            <View />
-          )}
+                <Ionicons
+                  name={isCompleted ? 'checkmark-circle' : 'checkmark-circle-outline'}
+                  size={16}
+                  color={isCompleted ? colors.success : colors.primary}
+                />
+                <Text
+                  style={[
+                    typography.caption,
+                    { color: isCompleted ? colors.success : colors.primary, fontWeight: '700' },
+                  ]}
+                >
+                  {isCompleted ? 'Completed' : 'Mark Done'}
+                </Text>
+              </Pressable>
+            ) : null}
+
+            {onEdit ? (
+              <Pressable
+                onPress={(e) => {
+                  e.stopPropagation?.();
+                  onEdit();
+                }}
+                hitSlop={6}
+                style={styles.footerAction}
+              >
+                <Ionicons name="create-outline" size={16} color={colors.indigo} />
+                <Text style={[typography.caption, { color: colors.indigo, fontWeight: '700' }]}>
+                  Edit
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+
           <View style={styles.footerAction}>
             <Text style={[typography.caption, { color: colors.secondary, fontWeight: '700' }]}>
-              View Details
+              Details
             </Text>
             <Ionicons name="chevron-forward" size={15} color={colors.secondary} />
           </View>
@@ -287,6 +306,11 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     paddingTop: spacing.sm + 2,
     marginTop: 2,
+  },
+  footerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
   },
   footerAction: {
     flexDirection: 'row',

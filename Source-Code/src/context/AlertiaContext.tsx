@@ -197,7 +197,24 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
 
   const updateRecord = useCallback(
     (id: string, input: RecordFormInput) => {
+      const existing = records.find((r) => r.id === id);
       const now = new Date().toISOString();
+      const changedFields: string[] = [];
+
+      if (existing) {
+        if (existing.title !== input.title.trim()) changedFields.push('title');
+        if ((existing.description ?? '') !== (input.description ?? '').trim()) changedFields.push('description');
+        if ((existing.scheduledDate ?? '') !== (input.scheduledDate ?? '').trim()) changedFields.push('date');
+        if ((existing.scheduledTime ?? '') !== (input.scheduledTime ?? '').trim()) changedFields.push('time');
+        if (existing.category !== input.category) changedFields.push('category');
+        if (existing.priority !== input.priority) changedFields.push('priority');
+        if (existing.deliveryMode !== input.deliveryMode) changedFields.push('delivery mode');
+        if (existing.quietHours !== input.quietHours.trim()) changedFields.push('quiet hours');
+        if (input.status && existing.status !== input.status) changedFields.push('status');
+        if (existing.sourceApp !== (input.sourceApp.trim() || existing.sourceApp)) changedFields.push('source app');
+        if (existing.notes !== input.notes.trim()) changedFields.push('notes');
+      }
+
       setRecords((prev) =>
         prev.map((rec) => {
           if (rec.id !== id) return rec;
@@ -219,11 +236,14 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
           };
         })
       );
-      appendUpdate(
-        makeUpdateLog(id, input.title.trim(), 'updated', `Updated details for "${input.title.trim()}".`)
-      );
+
+      const summary =
+        changedFields.length > 0
+          ? `Updated ${changedFields.join(', ')}.`
+          : `Saved details for "${input.title.trim()}".`;
+      appendUpdate(makeUpdateLog(id, input.title.trim(), 'updated', summary));
     },
-    [appendUpdate]
+    [records, appendUpdate]
   );
 
   const changeRecordStatus = useCallback(

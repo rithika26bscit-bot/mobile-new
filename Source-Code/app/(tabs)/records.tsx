@@ -228,6 +228,9 @@ export default function SavedNotificationsScreen() {
               onPress={() =>
                 router.push({ pathname: '/record/[id]', params: { id: rec.id } })
               }
+              onEdit={() =>
+                router.push({ pathname: '/record/form', params: { id: rec.id } })
+              }
               onQuickToggleComplete={() =>
                 changeRecordStatus(
                   rec.id,

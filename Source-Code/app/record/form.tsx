@@ -16,11 +16,12 @@ import {
   CATEGORIES,
   DELIVERY_MODES,
   PRIORITIES,
+  RECORD_STATUSES,
 } from '../../src/constants/defaults';
 import { radius, spacing, typography } from '../../src/constants/theme';
 import { useAlertia } from '../../src/context/AlertiaContext';
 import { useTheme } from '../../src/context/ThemeContext';
-import { DeliveryMode, RecordCategory, RecordPriority } from '../../src/types';
+import { DeliveryMode, RecordCategory, RecordPriority, RecordStatus } from '../../src/types';
 
 function formatOffsetDate(daysAhead: number): string {
   const d = new Date();
@@ -60,6 +61,9 @@ export default function AddNotificationScreen() {
   );
   const [category, setCategory] = useState<RecordCategory>(
     existing?.category ?? 'Classes'
+  );
+  const [status, setStatus] = useState<RecordStatus>(
+    existing?.status ?? 'active'
   );
 
   // Additional organizer settings (optional accordion)
@@ -109,6 +113,7 @@ export default function AddNotificationScreen() {
       quietHours,
       actionRequired: description.trim() || existing?.actionRequired || '',
       notes,
+      status: existing ? status : undefined,
     };
 
     setSaving(true);
@@ -355,6 +360,42 @@ export default function AddNotificationScreen() {
           })}
         </View>
       </View>
+
+      {/* Status selector when editing an existing notification */}
+      {existing ? (
+        <View style={styles.field}>
+          <Text style={[typography.bodyMedium, { color: colors.text }]}>
+            Status
+          </Text>
+          <View style={styles.chipWrap}>
+            {RECORD_STATUSES.map((opt) => {
+              const active = status === opt.key;
+              return (
+                <Pressable
+                  key={opt.key}
+                  onPress={() => setStatus(opt.key)}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: active ? colors.secondary : colors.surface,
+                      borderColor: active ? colors.secondary : colors.border,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      typography.caption,
+                      { color: active ? '#FFFFFF' : colors.textSecondary, fontWeight: '700' },
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
 
       {/* Optional Advanced Organizer Settings */}
       <Pressable
