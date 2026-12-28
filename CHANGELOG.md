@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2ea655e] - 2026-12-28 20:55:39 IST
+
+- **Progression**: `0d03524` --> `9c1aaa4` --> `2ea655e`
+- **Old Commit Hash**: `0d03524`
+- **New Commit Hash**: `2ea655e`
+- **Timestamp (IST)**: `2026-12-28 20:55:39 IST`
+- **Commit Message**: `feat(auth): add Alertia login screen with email and password`
+
+### Progression Summary
+Added `Source-Code/app/login.tsx` matching Alertia's colourful blue, purple, and white student-friendly theme.
+Included Email and Password input fields with icons, show/hide password toggle, inline validation, a loading-enabled **Login** button, offline mode guidance, and a **Continue as Guest** option.
+Extended `AppSettings`, `DEFAULT_SETTINGS`, and `AlertiaContext` with `userEmail`, `isLoggedIn`, `loginWithEmail()`, and `logout()` persisted locally via `AsyncStorage`.
+Connected navigation from `welcome.tsx` and `_layout.tsx` to `/login`, added an Account & Profile card in `settings.tsx` with Sign Out / Login controls, and updated `Source-Code/README.md`. Screenshot: screenshot not captured.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/` contains only `.gitkeep`; no `.log` session file exists for this commit.
+Because no keylogger recording was present, typed-input comparison could not be performed.
+Changes directly implement Prompt 4 requesting a Login Screen with email, password, and a Login button.
+No logs were fabricated or reused from earlier template commits.
+
+---
+
 ## [0d03524] - 2026-12-28 20:52:13 IST
 
 - **Progression**: `dae43db` --> `65ef72d` --> `0d03524`
