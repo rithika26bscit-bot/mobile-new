@@ -76,6 +76,12 @@ export default function AddNotificationScreen() {
       `${settings.defaultQuietHoursStart} – ${settings.defaultQuietHoursEnd}`
   );
   const [notes, setNotes] = useState(existing?.notes ?? '');
+  const [savedInfo, setSavedInfo] = useState<{
+    id: string;
+    title: string;
+    isEdit: boolean;
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const handleSave = () => {
     if (title.trim().length < 2) {
@@ -105,13 +111,50 @@ export default function AddNotificationScreen() {
       notes,
     };
 
+    setSaving(true);
     if (existing) {
       updateRecord(existing.id, payload);
-      router.back();
+      setSaving(false);
+      setSavedInfo({ id: existing.id, title: title.trim(), isEdit: true });
+      Alert.alert(
+        'Saved Successfully!',
+        `"${title.trim()}" has been updated and saved on your device.`,
+        [
+          {
+            text: 'View Notification',
+            onPress: () => router.back(),
+          },
+          { text: 'Stay Here', style: 'cancel' },
+        ]
+      );
     } else {
       const created = addRecord(payload);
-      router.replace({ pathname: '/record/[id]', params: { id: created.id } });
+      setSaving(false);
+      setSavedInfo({ id: created.id, title: created.title, isEdit: false });
+      Alert.alert(
+        'Notification Saved!',
+        `"${created.title}" has been stored successfully in Alertia.`,
+        [
+          {
+            text: 'View All Saved',
+            onPress: () => router.replace('/(tabs)/records'),
+          },
+          {
+            text: 'View Details',
+            onPress: () =>
+              router.replace({ pathname: '/record/[id]', params: { id: created.id } }),
+          },
+          { text: 'Add Another', style: 'cancel' },
+        ]
+      );
     }
+  };
+
+  const handleResetForAnother = () => {
+    setTitle('');
+    setDescription('');
+    setNotes('');
+    setSavedInfo(null);
   };
 
   return (
@@ -456,6 +499,53 @@ export default function AddNotificationScreen() {
         </View>
       ) : null}
 
+      {savedInfo ? (
+        <View
+          style={[
+            styles.successBanner,
+            { backgroundColor: colors.successSoft, borderColor: colors.success },
+          ]}
+        >
+          <View style={styles.successHeader}>
+            <Ionicons name="checkmark-circle" size={24} color={colors.success} />
+            <View style={styles.successCopy}>
+              <Text style={[typography.bodyMedium, { color: colors.success, fontWeight: '800' }]}>
+                {savedInfo.isEdit ? 'Changes Saved Successfully!' : 'Notification Saved Successfully!'}
+              </Text>
+              <Text style={[typography.caption, { color: colors.text }]}>
+                &quot;{savedInfo.title}&quot; is safely stored on your device.
+              </Text>
+            </View>
+          </View>
+          <View style={styles.successActions}>
+            <Button
+              title="View All Saved"
+              variant="primary"
+              size="sm"
+              onPress={() => router.replace('/(tabs)/records')}
+              style={styles.flexBtn}
+            />
+            {!savedInfo.isEdit ? (
+              <Button
+                title="Add Another"
+                variant="outline"
+                size="sm"
+                onPress={handleResetForAnother}
+                style={styles.flexBtn}
+              />
+            ) : (
+              <Button
+                title="Done"
+                variant="outline"
+                size="sm"
+                onPress={() => router.back()}
+                style={styles.flexBtn}
+              />
+            )}
+          </View>
+        </View>
+      ) : null}
+
       <View style={styles.footer}>
         <Button
           title="Cancel"
@@ -464,9 +554,10 @@ export default function AddNotificationScreen() {
           style={styles.flexBtn}
         />
         <Button
-          title={existing ? 'Save Changes' : 'Add Notification'}
-          icon="checkmark-circle-outline"
+          title={existing ? 'Save Changes' : 'Save Notification'}
+          icon="save-outline"
           variant="primary"
+          loading={saving}
           onPress={handleSave}
           style={styles.flexBtn}
         />
@@ -581,6 +672,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.md,
     marginTop: spacing.xxl,
+  },
+  successBanner: {
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    padding: spacing.lg,
+    gap: spacing.md,
+    marginTop: spacing.xl,
+  },
+  successHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm + 2,
+  },
+  successCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  successActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
   flexBtn: {
     flex: 1,
