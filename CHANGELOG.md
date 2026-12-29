@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [02ab917] - 2026-12-29 19:58:28 IST
+
+- **Progression**: `c31b749` --> `ef50557` --> `02ab917`
+- **Old Commit Hash**: `c31b749`
+- **New Commit Hash**: `02ab917`
+- **Timestamp (IST)**: `2026-12-29 19:58:28 IST`
+- **Commit Message**: `docs(readme): add complete professional Alertia project documentation`
+
+### Progression Summary
+Replaced the minimal stub in root `README.md` with complete, accurate documentation for **Alertia** (`com.alertia.app`).
+Added Project Metadata, Project Description, Project Objectives, Application Features, 9 Working Functionalities, Target End Users, Technologies Used (exact versions from `package.json`/`app.json`), Mermaid Technical Flow diagram, Mermaid Application Architecture & full folder tree, Installation Instructions, Execution Steps, and Verification Summary.
+Preserved all existing project files untouched. Screenshot: screenshot not captured.
+
+### Keylogger Report
+Untracked `.log` files exist in `setup/keylogger/Windows/logs/` from the local environment, left untracked per `.gitignore`.
+No keystroke reconstruction was performed for this documentation commit.
+Changes directly fulfill the user's request to update the root `README.md` and push to the assigned repository.
+No logs were fabricated or modified.
+
+---
+
 ## [c31b749] - 2026-12-29 19:39:02 IST
 
 - **Progression**: `8d3920b` --> `51308d9` --> `c31b749`
