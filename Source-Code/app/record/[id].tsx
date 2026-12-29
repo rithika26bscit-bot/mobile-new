@@ -11,6 +11,7 @@ import { ScreenContainer } from '../../src/components/common/ScreenContainer';
 import { SectionHeader } from '../../src/components/common/SectionHeader';
 import { ChecklistRow } from '../../src/components/records/ChecklistRow';
 import { UpdateLogItem } from '../../src/components/updates/UpdateLogItem';
+import { getCategoryColors, getCategoryMeta } from '../../src/constants/categories';
 import { RECORD_STATUSES } from '../../src/constants/defaults';
 import { radius, spacing, typography } from '../../src/constants/theme';
 import { useAlertia } from '../../src/context/AlertiaContext';
@@ -88,6 +89,16 @@ export default function RecordDetailScreen() {
     archived: 'neutral',
   };
 
+  const catMeta = getCategoryMeta(record.category);
+  const catStyle = getCategoryColors(record.category, colors);
+  const displayDescription =
+    record.description?.trim() ||
+    record.actionRequired?.trim() ||
+    'No description added yet. Tap Edit Record below to add more details.';
+  const displayDate = [record.scheduledDate, record.scheduledTime]
+    .filter(Boolean)
+    .join(' · ');
+
   const handleSaveNote = () => {
     if (!newNote.trim()) return;
     addProgressNote(record.id, newNote);
@@ -116,48 +127,170 @@ export default function RecordDetailScreen() {
 
   return (
     <ScreenContainer edges={['bottom']}>
-      <AppCard tone="sky">
-        <View style={styles.detailHeaderTop}>
-          <View style={[styles.badgeRow, { flex: 1 }]}>
-            <Badge label={getStatusLabel(record.status)} tone={statusTone[record.status]} />
-            <Badge label={`${getPriorityLabel(record.priority)} priority`} tone="blue" />
-            <Badge label={getDeliveryLabel(record.deliveryMode)} tone="purple" />
+      <View
+        style={[
+          styles.heroCard,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            shadowColor: colors.cardShadow,
+          },
+        ]}
+      >
+        <View style={[styles.heroStripe, { backgroundColor: catStyle.stripe }]} />
+        <View style={styles.heroBody}>
+          <View style={styles.detailHeaderTop}>
+            <View style={[styles.categoryHeaderPill, { backgroundColor: catStyle.bg }]}>
+              <Ionicons name={catMeta.icon} size={15} color={catStyle.fg} />
+              <Text style={[typography.micro, { color: catStyle.fg }]}>
+                {record.category.toUpperCase()}
+              </Text>
+            </View>
+            <Pressable
+              onPress={() => toggleImportant(record.id)}
+              hitSlop={10}
+              accessibilityLabel={
+                record.priority === 'high'
+                  ? 'Remove important star'
+                  : 'Mark notification as important'
+              }
+              style={[
+                styles.detailStarBtn,
+                {
+                  backgroundColor:
+                    record.priority === 'high' ? colors.warningSoft : colors.surfaceMuted,
+                  borderColor:
+                    record.priority === 'high' ? colors.warning : colors.border,
+                },
+              ]}
+            >
+              <Ionicons
+                name={record.priority === 'high' ? 'star' : 'star-outline'}
+                size={20}
+                color={record.priority === 'high' ? colors.warning : colors.textMuted}
+              />
+            </Pressable>
           </View>
-          <Pressable
-            onPress={() => toggleImportant(record.id)}
-            hitSlop={10}
-            accessibilityLabel={
-              record.priority === 'high'
-                ? 'Remove important star'
-                : 'Mark notification as important'
-            }
+
+          {/* Title */}
+          <Text style={[typography.title, { color: colors.text, fontSize: scaleText(24) }]}>
+            {record.title}
+          </Text>
+
+          {/* Description */}
+          <Text
             style={[
-              styles.detailStarBtn,
+              typography.body,
               {
-                backgroundColor:
-                  record.priority === 'high' ? colors.warningSoft : colors.surface,
-                borderColor:
-                  record.priority === 'high' ? colors.warning : colors.border,
+                color: colors.textSecondary,
+                fontSize: scaleText(15),
+                lineHeight: 22,
               },
             ]}
           >
-            <Ionicons
-              name={record.priority === 'high' ? 'star' : 'star-outline'}
-              size={20}
-              color={record.priority === 'high' ? colors.warning : colors.textMuted}
-            />
-          </Pressable>
+            {displayDescription}
+          </Text>
+
+          {/* Clear Metadata Grid: Date, Category, Status, Priority */}
+          <View style={styles.metaGrid}>
+            <View style={[styles.metaTile, { backgroundColor: colors.surfaceSky }]}>
+              <View style={styles.metaTileHeader}>
+                <Ionicons name="calendar-outline" size={14} color={colors.primary} />
+                <Text style={[typography.micro, { color: colors.primaryDark }]}>DATE &amp; TIME</Text>
+              </View>
+              <Text
+                style={[typography.bodyMedium, { color: colors.text, fontSize: scaleText(13) }]}
+                numberOfLines={2}
+              >
+                {displayDate || 'Not set'}
+              </Text>
+            </View>
+
+            <View style={[styles.metaTile, { backgroundColor: catStyle.bg }]}>
+              <View style={styles.metaTileHeader}>
+                <Ionicons name={catMeta.icon} size={14} color={catStyle.fg} />
+                <Text style={[typography.micro, { color: catStyle.fg }]}>CATEGORY</Text>
+              </View>
+              <Text
+                style={[typography.bodyMedium, { color: colors.text, fontSize: scaleText(13) }]}
+                numberOfLines={1}
+              >
+                {record.category}
+              </Text>
+            </View>
+
+            <View
+              style={[
+                styles.metaTile,
+                {
+                  backgroundColor:
+                    record.status === 'active'
+                      ? colors.successSoft
+                      : record.status === 'needs_info'
+                        ? colors.warningSoft
+                        : colors.surfaceMuted,
+                },
+              ]}
+            >
+              <View style={styles.metaTileHeader}>
+                <Ionicons
+                  name={
+                    record.status === 'active'
+                      ? 'checkmark-circle-outline'
+                      : 'time-outline'
+                  }
+                  size={14}
+                  color={
+                    record.status === 'active'
+                      ? colors.success
+                      : record.status === 'needs_info'
+                        ? colors.warning
+                        : colors.textSecondary
+                  }
+                />
+                <Text
+                  style={[
+                    typography.micro,
+                    {
+                      color:
+                        record.status === 'active'
+                          ? colors.success
+                          : record.status === 'needs_info'
+                            ? colors.warning
+                            : colors.textSecondary,
+                    },
+                  ]}
+                >
+                  STATUS
+                </Text>
+              </View>
+              <Text style={[typography.bodyMedium, { color: colors.text, fontSize: scaleText(13) }]}>
+                {getStatusLabel(record.status)}
+              </Text>
+            </View>
+
+            <View style={[styles.metaTile, { backgroundColor: colors.surfaceLavender }]}>
+              <View style={styles.metaTileHeader}>
+                <Ionicons name="sparkles-outline" size={14} color={colors.secondary} />
+                <Text style={[typography.micro, { color: colors.secondaryDark }]}>PRIORITY</Text>
+              </View>
+              <Text style={[typography.bodyMedium, { color: colors.text, fontSize: scaleText(13) }]}>
+                {record.priority === 'high' ? 'Important' : getPriorityLabel(record.priority)}
+              </Text>
+            </View>
+          </View>
+
+          <View style={[styles.badgeRow, { marginTop: spacing.xs }]}>
+            <Badge label={getStatusLabel(record.status)} tone={statusTone[record.status]} />
+            <Badge label={getDeliveryLabel(record.deliveryMode)} tone="purple" />
+            <Badge label={record.sourceApp} tone="indigo" />
+          </View>
+
+          <Text style={[typography.caption, { color: colors.textMuted }]}>
+            Last updated {formatFullDateTime(record.updatedAt)}
+          </Text>
         </View>
-        <Text style={[typography.title, { color: colors.text, marginTop: spacing.md, fontSize: scaleText(22) }]}>
-          {record.title}
-        </Text>
-        <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}>
-          {record.sourceApp} · {record.category}
-        </Text>
-        <Text style={[typography.caption, { color: colors.textMuted, marginTop: 6 }]}>
-          Last updated {formatFullDateTime(record.updatedAt)}
-        </Text>
-      </AppCard>
+      </View>
 
       <SectionHeader title="Pending / Completed Status" />
       <View style={styles.toggleCardRow}>
@@ -491,9 +624,51 @@ const styles = StyleSheet.create({
   },
   detailHeaderTop: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
+  },
+  heroCard: {
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    overflow: 'hidden',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    elevation: 3,
+  },
+  heroStripe: {
+    height: 6,
+    width: '100%',
+  },
+  heroBody: {
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  categoryHeaderPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+  },
+  metaGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  metaTile: {
+    width: '48%',
+    flexGrow: 1,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    gap: 4,
+  },
+  metaTileHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
   detailStarBtn: {
     width: 40,

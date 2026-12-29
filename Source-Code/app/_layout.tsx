@@ -65,7 +65,7 @@ function RootNavigator() {
           name="record/[id]"
           options={{
             headerShown: true,
-            title: 'Record Details',
+            title: 'Notification Details',
             headerStyle: { backgroundColor: colors.surface },
             headerTintColor: colors.text,
             headerShadowVisible: false,
