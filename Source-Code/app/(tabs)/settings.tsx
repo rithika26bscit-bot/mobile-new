@@ -280,6 +280,13 @@ export default function SettingsScreen() {
           onPress={handleReplayWelcome}
         />
         <Button
+          title="View Notification Summary"
+          icon="pie-chart-outline"
+          variant="secondary"
+          fullWidth
+          onPress={() => router.push('/summary')}
+        />
+        <Button
           title="Share Status Summary Report"
           icon="share-social-outline"
           variant="primary"

@@ -62,6 +62,16 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="summary"
+          options={{
+            headerShown: true,
+            title: 'Notification Summary',
+            headerStyle: { backgroundColor: colors.surface },
+            headerTintColor: colors.text,
+            headerShadowVisible: false,
+          }}
+        />
+        <Stack.Screen
           name="record/[id]"
           options={{
             headerShown: true,

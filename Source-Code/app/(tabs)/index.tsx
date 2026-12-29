@@ -162,19 +162,19 @@ export default function HomeScreen() {
 
         <View style={styles.heroActions}>
           <Button
-            title="Share Summary"
-            icon="share-social-outline"
+            title="Full Summary"
+            icon="pie-chart-outline"
             variant="white"
             size="sm"
-            onPress={handleShareSummary}
+            onPress={() => router.push(ROUTES.SUMMARY)}
             style={styles.heroBtn}
           />
           <Button
-            title="Open Guide"
-            icon="book-outline"
+            title="Share Report"
+            icon="share-social-outline"
             variant="purple"
             size="sm"
-            onPress={() => router.push('/(tabs)/guide')}
+            onPress={handleShareSummary}
             style={styles.heroBtn}
           />
         </View>
