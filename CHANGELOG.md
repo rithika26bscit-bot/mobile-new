@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c31b749] - 2026-12-29 19:39:02 IST
+
+- **Progression**: `8d3920b` --> `51308d9` --> `c31b749`
+- **Old Commit Hash**: `8d3920b`
+- **New Commit Hash**: `c31b749`
+- **Timestamp (IST)**: `2026-12-29 19:39:02 IST`
+- **Commit Message**: `fix(verify): pass tsc typecheck, add query-string for Android Expo bundle, polish audit fixes`
+
+### Progression Summary
+Installed dependencies cleanly (923 packages) and fixed the sole TypeScript error in `src/services/database.ts` (`NotificationRecord['deliveryMode']`), achieving `tsc --noEmit` with 0 errors.
+Installed missing `query-string@7.1.3` required by `expo-router@4` and verified `expo export --platform android` succeeds cleanly (1030 modules, 3.19 MB Hermes bytecode bundle `dist/_expo/static/js/android/entry-d4133bbdea7c82d084fb3fc7d76034c6.hbc`).
+Polished filter cross-reset in `app/(tabs)/records.tsx`, dynamic `?date=` sync in `app/record/form.tsx`, richer exported summaries in `src/utils/summary.ts`, updated `Source-Code/README.md`, and prepared `Common-Template/output/`.
+APK build status: blocked in this environment because no JDK (`java.exe`) is installed (`JAVA_HOME`/`ANDROID_HOME` unset) and `eas-cli` is not installed/logged in; no `.apk` was fabricated. Screenshot: screenshot not captured.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/` contains only `.gitkeep`; no `.log` session file exists for this commit.
+Because no keylogger recording was present, typed-input comparison could not be performed.
+Changes directly implement Prompt 25 verification, bug fixes, TypeScript/bundle validation, and APK build readiness.
+No logs were fabricated or reused from earlier template commits.
+
+---
+
 ## [8d3920b] - 2026-12-29 19:31:12 IST
 
 - **Progression**: `62a1d7c` --> `66c5d41` --> `8d3920b`
