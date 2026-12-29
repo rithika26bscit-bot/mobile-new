@@ -3,6 +3,7 @@ export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
   TABS: '/(tabs)',
+  CALENDAR: '/(tabs)/calendar',
   GUIDE: '/(tabs)/guide',
   RECORDS: '/(tabs)/records',
   UPDATES: '/(tabs)/updates',

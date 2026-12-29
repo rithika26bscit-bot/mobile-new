@@ -43,7 +43,7 @@ const DATE_QUICK_PICKS = [
 const TIME_QUICK_PICKS = ['09:00 AM', '12:00 PM', '03:00 PM', '06:00 PM', '08:30 PM'];
 
 export default function AddNotificationScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, date } = useLocalSearchParams<{ id?: string; date?: string }>();
   const router = useRouter();
   const { colors, scaleText } = useTheme();
   const { records, settings, addRecord, updateRecord } = useAlertia();
@@ -55,7 +55,7 @@ export default function AddNotificationScreen() {
     existing?.description ?? existing?.actionRequired ?? ''
   );
   const [scheduledDate, setScheduledDate] = useState(
-    existing?.scheduledDate ?? formatOffsetDate(0)
+    existing?.scheduledDate ?? (date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : formatOffsetDate(0))
   );
   const [scheduledTime, setScheduledTime] = useState(
     existing?.scheduledTime ?? '09:00 AM'
