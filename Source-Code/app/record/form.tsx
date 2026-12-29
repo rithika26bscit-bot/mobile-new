@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -57,6 +57,12 @@ export default function AddNotificationScreen() {
   const [scheduledDate, setScheduledDate] = useState(
     existing?.scheduledDate ?? (date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : formatOffsetDate(0))
   );
+
+  useEffect(() => {
+    if (!existing && date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      setScheduledDate(date);
+    }
+  }, [date, existing]);
   const [scheduledTime, setScheduledTime] = useState(
     existing?.scheduledTime ?? '09:00 AM'
   );

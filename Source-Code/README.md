@@ -2,79 +2,110 @@
 
 > **Never Miss an important Notification**
 
-Alertia is a clean, colourful, student-friendly Android app built with **React Native**, **Expo**, **Expo Router**, and **TypeScript**. It explains notification organizing in plain English, highlights the information needed to proceed, lets users maintain and update organized notification records over time, and generates a clear status summary.
+Alertia is a complete, clean, student-friendly Android application built with **React Native**, **Expo (SDK 52)**, **Expo Router**, **TypeScript**, and **SQLite (`expo-sqlite`)**. It explains notification organizing in plain English, highlights the information needed to proceed, stores notification records permanently on-device, and provides clear status summaries.
 
 ## Theme & Design
 
-- **Student-friendly Blue, Purple & White palette** on soft airy light backgrounds (`#F4F6FF` canvas, `#FFFFFF` cards, `#2563EB` royal blue, `#7C3AED` vibrant purple).
-- Optional **Dark Mode** and **Large Readable Text** toggle in Settings.
-- Custom blue-to-purple notification bell app icon assets inside `assets/images/`.
+- **Student-friendly Blue, Purple & White theme** on soft light backgrounds (`#F4F6FF` canvas, `#FFFFFF` cards, `#2563EB` royal blue, `#7C3AED` vibrant purple).
+- Optional **Dark Mode** and **Large Readable Text** accessibility toggle in Settings.
+- Custom blue-to-purple **Alertia** bell icon assets (`icon.png`, `adaptive-icon.png`, `splash-icon.png`, `favicon.png`).
 
-## Features
+## Complete Feature Set
 
-- **Welcome Screen (`app/welcome.tsx`)**: Greets users with the **Alertia** brand emblem, tagline *"Never Miss an important Notification"*, quick feature highlights, and direct buttons to **Login to Alertia**, **Create Account**, or **Explore Quick Guide First**. Replayable anytime from Settings.
-- **Navigation Flow**: Clean shared route constants (`src/constants/routes.ts`) connecting `Welcome ↔ Login ↔ Register → Summary Tabs` with stack-safe back buttons (`canGoBack()` fallback) and `replace` when switching between Login and Register to prevent duplicate stack history.
-- **Login Screen (`app/login.tsx`)**: Student-friendly blue/purple/white login screen with **Email** and **Password** inputs (with show/hide password toggle and inline validation), **Login** button, link to Registration, offline local session persistence, and **Continue as Guest** option.
-- **Registration Screen (`app/register.tsx`)**: Account creation form with **Full Name**, **Email**, **Password**, and **Confirm Password** fields (show/hide toggles, match check, and inline validation) linking cleanly back to Login.
-- **Status Summary Dashboard (`app/(tabs)/index.tsx`)**: Blue-to-purple readiness hero card, KPI metrics (`Total`, `Active`, `Needs Info`, `High Priority`), **"Information Needed to Proceed"** attention list, category breakdown bars, recent update preview, and one-tap **Share Summary**.
-- **Notification Records (`app/(tabs)/records.tsx`)**: Searchable, filterable list (`All`, `Active`, `Needs Info`, `Paused`, `Archived`) with priority/delivery badges and checklist completion progress.
-- **Guided Add / Edit Form (`app/record/form.tsx`)**: Clear plain-English helper hints inside every field explaining what information is needed.
-- **Record Detail & Checklist (`app/record/[id].tsx`)**: Interactive checklist, quick status switcher, progress note logger, per-record timeline, share report, edit, and delete.
-- **Accessible Guide (`app/(tabs)/guide.tsx`)**: Step-by-step plain-English guide, interactive **"Information Needed to Proceed"** prep checklist, beginner glossary, and quick FAQs.
-- **Update Timeline (`app/(tabs)/updates.tsx`)**: Filterable chronological log of creations, edits, status changes, and checklist completions.
-- **Settings (`app/(tabs)/settings.tsx`)**: Profile name, Light/Dark/System theme, Large Readable Text toggle, default priority & quiet hours, replay Welcome screen, load student demo data, share status summary, and clear local data.
+- **Welcome Screen (`app/welcome.tsx`)**: Displays the Alertia brand icon, name, tagline *"Never Miss an important Notification"*, feature cards, and direct **Login to Alertia**, **Create Account**, and **Explore Quick Guide First** buttons.
+- **Authentication Flow (`app/login.tsx`, `app/register.tsx`)**:
+  - **Login Screen**: Email, Password (show/hide toggle), validation, **Login** button, offline local session persistence, and **Continue as Guest**.
+  - **Registration Screen**: Full Name, Email, Password, Confirm Password (with match validation), and clean `router.replace()` navigation between Welcome ↔ Login ↔ Register.
+- **Home Screen & Dashboard (`app/(tabs)/index.tsx`)**:
+  - Time-of-day personalized welcome message, profile icon shortcut, and quick **title search bar** with live results.
+  - Interactive **Notification Dashboard** showing **Total Notifications**, **Completed**, **Pending**, and **Important** counts + stacked completion bar.
+  - **"Information Needed to Proceed"** attention list, tappable category breakdown bars, recent updates, and quick links to **Full Summary** and **Share Report**.
+- **Saved Notifications (`app/(tabs)/records.tsx`)**:
+  - Attractive cards with colourful category accent stripes, icons, description preview, Date & Time pills, Reminder alarm pill, checklist progress bar, **Star** button (Important toggle), **Pending / Completed** pill toggle, **Edit**, and **Delete** (with confirmation dialog).
+  - Shared `SearchBar` (by title), live-count filter pills (**All**, **Pending**, **Completed**, **Important**, `Needs Info`, `Paused`, `Archived`), category filters, and sorting (`Newest`, `Date`, `Priority`).
+- **Add / Edit Notification (`app/record/form.tsx`)**:
+  - Core fields: **Title**, **Description**, **Date** (with quick picks), **Time** (with quick picks), and icon-bearing **Category** chips (**Education**, **Government Services**, **College**, **Personal**, **Finance**, **Health**, **Others**).
+  - Built-in **Set Reminder** toggle with reminder date & time, collapsible Organizer Options, **Status** selector when editing, **Save Notification** button, green inline success confirmation banner, and confirmation alert.
+- **Detailed Notification View (`app/record/[id].tsx`)**:
+  - Hero card with **Title**, **Description**, and 2×2 metadata grid (**Date & Time**, **Category**, **Status**, **Priority**), interactive **Star** toggle, **Pending / Completed** toggle, **Information Needed Checklist**, **Reminder** card, **Add Progress Update Note**, **Edit**, **Share Summary**, **Delete Notification**, and per-record update history.
+- **Calendar Screen (`app/(tabs)/calendar.tsx`)**:
+  - Interactive monthly calendar grid with Prev/Next arrows, **Today** button, colour-coded indicator dots (**Important**, **Completed**, **Pending**), **Selected Day / Upcoming / All Dates** modes, and **Add on This Date** shortcut.
+- **Notification Summary Screen (`app/summary.tsx`)**:
+  - Dedicated snapshot of **Total**, **Pending**, **Completed**, and **Important** notifications with percentages, category breakdown, preview lists, and **Share Summary Report**.
+- **Profile Screen (`app/profile.tsx`)**:
+  - Displays initials avatar, editable **User Name**, **Email Address**, session badge, quick stats, shortcuts, and **Logout** confirmation dialog.
+- **Accessible Guide (`app/(tabs)/guide.tsx`)**, **Updates Timeline (`app/(tabs)/updates.tsx`)**, and **Settings (`app/(tabs)/settings.tsx`)** with **Local Database Storage** verification card.
+- **Permanent Local Database (`src/services/database.ts`)**:
+  - WAL-mode SQLite database (`alertia.db`) storing `notification_records`, `update_logs`, and `app_meta` permanently across app restarts, with one-time migration and automatic `AsyncStorage` fallback on unsupported runtimes.
 
 ## Project Structure
 
 ```text
 Source-Code/
 ├── app/
-│   ├── _layout.tsx                  # Root Stack + Providers + Welcome redirect
+│   ├── _layout.tsx                  # Root Stack + Providers + onboarding check
 │   ├── welcome.tsx                  # Welcome screen ("Never Miss an important Notification")
+│   ├── login.tsx                    # Login screen (email & password)
+│   ├── register.tsx                 # Registration screen (name, email, password, confirm)
+│   ├── summary.tsx                  # Dedicated Notification Summary screen
+│   ├── profile.tsx                  # Profile screen (name, email & logout)
 │   ├── record/
-│   │   ├── [id].tsx                 # Record detail, checklist & update log
-│   │   └── form.tsx                 # Guided Add / Edit record form
+│   │   ├── [id].tsx                 # Detailed view, checklist, reminder & update log
+│   │   └── form.tsx                 # Add / Edit notification with reminder & save banner
 │   └── (tabs)/
-│       ├── _layout.tsx              # 5-tab bottom navigator
-│       ├── index.tsx                # Status Summary dashboard
-│       ├── records.tsx              # Notification records list
+│       ├── _layout.tsx              # 6-tab bottom navigator
+│       ├── index.tsx                # Home screen & Notification Dashboard
+│       ├── records.tsx              # Saved Notifications cards, search & filters
+│       ├── calendar.tsx             # Monthly Calendar view by date
 │       ├── guide.tsx                # Accessible guide & prep checklist
-│       ├── updates.tsx              # Update history timeline
-│       └── settings.tsx             # Theme, readability & data controls
+│       ├── updates.tsx              # Change history timeline
+│       └── settings.tsx             # Theme, readability, database check & data controls
 ├── assets/images/                   # Blue-purple Alertia icon, adaptive icon, splash, favicon
 ├── src/
 │   ├── components/
-│   │   ├── common/                  # AppCard, Badge, Button, EmptyState, ProgressBar, ScreenContainer, SectionHeader
+│   │   ├── common/                  # AppCard, Badge, Button, EmptyState, ProgressBar, ScreenContainer, SearchBar, SectionHeader
 │   │   ├── guide/                   # GuideTopicCard
 │   │   ├── records/                 # ChecklistRow, RecordCard
-│   │   ├── summary/                 # CategoryBreakdownCard, StatusKpiGrid
+│   │   ├── summary/                 # CategoryBreakdownCard, DashboardOverviewBar, StatusKpiGrid
 │   │   └── updates/                 # UpdateLogItem
-│   ├── constants/                   # theme.ts, guideContent.ts, defaults.ts
+│   ├── constants/                   # categories.ts, defaults.ts, guideContent.ts, routes.ts, theme.ts
 │   ├── context/                     # AlertiaContext.tsx, ThemeContext.tsx
-│   ├── services/                    # storage.ts, summaryExport.ts
+│   ├── services/                    # database.ts (SQLite), storage.ts, summaryExport.ts
 │   ├── types/                       # index.ts
 │   └── utils/                       # format.ts, id.ts, summary.ts
 ├── app.json                         # Expo config (com.alertia.app)
 ├── babel.config.js
-├── eas.json                         # EAS Build profiles (APK / AAB)
+├── eas.json                         # EAS Build profiles (APK preview / AAB production)
 ├── package.json
 └── tsconfig.json
 ```
 
-## Getting Started
+## Running & Building the Android APK
 
-Run from `Common-Template/Source-Code`:
+Run commands from `Common-Template/Source-Code` (use `npm.cmd` / `npx.cmd` if PowerShell blocks `.ps1` scripts):
 
 ```powershell
-# 1. Install dependencies (use npm.cmd if PowerShell blocks npm.ps1)
+# 1. Install dependencies
 npm.cmd install
 
 # 2. Type-check
 npm.cmd run typecheck
 
-# 3. Start Expo
+# 3. Run in Expo Go / Android emulator
 npx.cmd expo start
 
-# 4. Run on Android device or emulator
-npm.cmd run android
+# 4. Build an installable Android APK using EAS Build (recommended, no local JDK needed)
+npx.cmd eas-cli login
+npx.cmd eas-cli build --platform android --profile preview
+```
+
+After EAS finishes, download the generated `.apk` and save it inside `Common-Template/output/Alertia-1.0.0.apk`.
+
+For a **local Gradle APK build**, install **JDK 17** (`JAVA_HOME`), configure `ANDROID_HOME` pointing to your Android SDK, and run:
+
+```powershell
+npx.cmd expo prebuild --platform android
+cd android
+.\gradlew.bat assembleRelease
+Copy-Item app\build\outputs\apk\release\app-release.apk ..\..\output\Alertia-1.0.0.apk
 ```

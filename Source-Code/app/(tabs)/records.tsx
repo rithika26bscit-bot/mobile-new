@@ -71,8 +71,11 @@ export default function SavedNotificationsScreen() {
     const incoming = params.filter as FilterStatus | undefined;
     if (incoming && FILTERS.some((f) => f.key === incoming)) {
       setFilter(incoming);
+      if (!params.category) {
+        setCategoryFilter('all');
+      }
     }
-  }, [params.filter]);
+  }, [params.filter, params.category]);
 
   useEffect(() => {
     const incomingCat = params.category as CategoryFilter | undefined;
@@ -81,8 +84,11 @@ export default function SavedNotificationsScreen() {
       (incomingCat && CATEGORY_LIST.some((c) => c.key === incomingCat))
     ) {
       setCategoryFilter(incomingCat);
+      if (!params.filter) {
+        setFilter('all');
+      }
     }
-  }, [params.category]);
+  }, [params.category, params.filter]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

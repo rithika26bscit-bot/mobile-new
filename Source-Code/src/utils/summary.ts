@@ -74,8 +74,13 @@ export function buildSummaryReportText(
     lines.push('', 'Notification Records:');
     records.forEach((rec, i) => {
       const done = rec.checklist.filter((c) => c.completed).length;
+      const schedule = [rec.scheduledDate, rec.scheduledTime].filter(Boolean).join(' ');
+      const reminder =
+        rec.reminderEnabled && (rec.reminderDate || rec.reminderTime)
+          ? ` | Reminder: ${[rec.reminderDate, rec.reminderTime].filter(Boolean).join(' ')}`
+          : '';
       lines.push(
-        `${i + 1}. ${rec.title} (${rec.sourceApp}) — ${getStatusLabel(rec.status)} | ${getPriorityLabel(rec.priority)} | ${getDeliveryLabel(rec.deliveryMode)} | Checklist ${done}/${rec.checklist.length}`
+        `${i + 1}. ${rec.title} (${rec.category}) — ${getStatusLabel(rec.status)} | ${getPriorityLabel(rec.priority)}${schedule ? ` | ${schedule}` : ''}${reminder} | Checklist ${done}/${rec.checklist.length}`
       );
     });
   }
@@ -87,13 +92,20 @@ export function buildRecordShareText(record: NotificationRecord): string {
   const done = record.checklist.filter((c) => c.completed).length;
   const missing = record.checklist.filter((c) => !c.completed).map((c) => `• ${c.label}`);
 
+  const schedule = [record.scheduledDate, record.scheduledTime].filter(Boolean).join(' · ');
+  const reminder =
+    record.reminderEnabled && (record.reminderDate || record.reminderTime)
+      ? [record.reminderDate, record.reminderTime].filter(Boolean).join(' · ')
+      : null;
+
   const lines = [
-    `Alertia Record: ${record.title}`,
-    `Source: ${record.sourceApp}`,
-    `Category: ${record.category} | Priority: ${getPriorityLabel(record.priority)}`,
-    `Delivery: ${getDeliveryLabel(record.deliveryMode)} | Status: ${getStatusLabel(record.status)}`,
-    `Quiet Hours: ${record.quietHours || 'Not set'}`,
-    `Action Required: ${record.actionRequired || 'None specified'}`,
+    `Alertia Notification: ${record.title}`,
+    ...(record.description?.trim() ? [`Description: ${record.description.trim()}`] : []),
+    `Category: ${record.category} | Source: ${record.sourceApp}`,
+    `Status: ${getStatusLabel(record.status)} | Priority: ${record.priority === 'high' ? 'Important' : getPriorityLabel(record.priority)}`,
+    ...(schedule ? [`Date & Time: ${schedule}`] : []),
+    ...(reminder ? [`Reminder: ${reminder}`] : []),
+    `Delivery: ${getDeliveryLabel(record.deliveryMode)} | Quiet Hours: ${record.quietHours || 'Not set'}`,
     `Checklist Progress: ${done}/${record.checklist.length}`,
   ];
 

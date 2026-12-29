@@ -79,7 +79,7 @@ function rowToRecord(row: RecordRow): NotificationRecord {
     sourceApp: row.source_app,
     category: row.category as NotificationRecord['category'],
     priority: row.priority as NotificationRecord['priority'],
-    deliveryMode: row.delivery_mode as NotificationRecord['delivery_mode'],
+    deliveryMode: row.delivery_mode as NotificationRecord['deliveryMode'],
     status: row.status as NotificationRecord['status'],
     scheduledDate: row.scheduled_date,
     scheduledTime: row.scheduled_time,
