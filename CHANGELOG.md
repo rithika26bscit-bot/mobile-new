@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8d3920b] - 2026-12-29 19:31:12 IST
+
+- **Progression**: `62a1d7c` --> `66c5d41` --> `8d3920b`
+- **Old Commit Hash**: `62a1d7c`
+- **New Commit Hash**: `8d3920b`
+- **Timestamp (IST)**: `2026-12-29 19:31:12 IST`
+- **Commit Message**: `feat(database): connect permanent local SQLite database with AsyncStorage fallback`
+
+### Progression Summary
+Added `expo-sqlite` (`~15.1.2`) to `Source-Code/package.json` and registered the `"expo-sqlite"` plugin in `Source-Code/app.json`.
+Created `Source-Code/src/services/database.ts` initializing permanent WAL-mode SQLite database `alertia.db` with three tables (`notification_records`, `update_logs`, `app_meta`), automatic one-time migration from `AsyncStorage`, full CRUD persistence, and graceful `AsyncStorage` fallback when native SQLite is unavailable.
+Updated `src/services/storage.ts` and `src/context/AlertiaContext.tsx` to persist every record, update, guide check, and setting permanently so data remains after restarting the app.
+Added a **Local Database Storage** status card inside `app/(tabs)/settings.tsx` with a **Verify Saved Records** check button. Screenshot: screenshot not captured.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/` contains only `.gitkeep`; no `.log` session file exists for this commit.
+Because no keylogger recording was present, typed-input comparison could not be performed.
+Changes directly implement Prompt 24 connecting a local database so notification records persist permanently across app restarts.
+No logs were fabricated or reused from earlier template commits.
+
+---
+
 ## [62a1d7c] - 2026-12-29 11:32:21 IST
 
 - **Progression**: `6a1d36a` --> `234f740` --> `62a1d7c`
