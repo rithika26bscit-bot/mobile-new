@@ -45,6 +45,9 @@ export interface RecordFormInput {
   deliveryMode: DeliveryMode;
   scheduledDate?: string;
   scheduledTime?: string;
+  reminderEnabled?: boolean;
+  reminderDate?: string;
+  reminderTime?: string;
   quietHours: string;
   actionRequired: string;
   notes: string;
@@ -64,6 +67,10 @@ interface AlertiaContextValue {
   changeRecordStatus: (id: string, status: RecordStatus) => void;
   togglePendingCompleted: (id: string) => void;
   toggleImportant: (id: string) => void;
+  updateReminder: (
+    id: string,
+    reminder: { enabled: boolean; date: string; time: string }
+  ) => void;
   toggleChecklistItem: (recordId: string, itemId: string) => void;
   addProgressNote: (recordId: string, note: string) => void;
   deleteRecord: (id: string) => void;
@@ -175,6 +182,9 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
         status,
         scheduledDate: (input.scheduledDate ?? '').trim(),
         scheduledTime: (input.scheduledTime ?? '').trim(),
+        reminderEnabled: input.reminderEnabled ?? false,
+        reminderDate: (input.reminderDate ?? '').trim(),
+        reminderTime: (input.reminderTime ?? '').trim(),
         quietHours: input.quietHours.trim(),
         actionRequired: input.actionRequired.trim(),
         notes: input.notes.trim(),
@@ -208,6 +218,7 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
         if ((existing.description ?? '') !== (input.description ?? '').trim()) changedFields.push('description');
         if ((existing.scheduledDate ?? '') !== (input.scheduledDate ?? '').trim()) changedFields.push('date');
         if ((existing.scheduledTime ?? '') !== (input.scheduledTime ?? '').trim()) changedFields.push('time');
+        if (Boolean(existing.reminderEnabled) !== Boolean(input.reminderEnabled)) changedFields.push('reminder');
         if (existing.category !== input.category) changedFields.push('category');
         if (existing.priority !== input.priority) changedFields.push('priority');
         if (existing.deliveryMode !== input.deliveryMode) changedFields.push('delivery mode');
@@ -231,6 +242,9 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
             status: input.status ?? rec.status,
             scheduledDate: (input.scheduledDate ?? rec.scheduledDate ?? '').trim(),
             scheduledTime: (input.scheduledTime ?? rec.scheduledTime ?? '').trim(),
+            reminderEnabled: input.reminderEnabled ?? rec.reminderEnabled ?? false,
+            reminderDate: (input.reminderDate ?? rec.reminderDate ?? '').trim(),
+            reminderTime: (input.reminderTime ?? rec.reminderTime ?? '').trim(),
             quietHours: input.quietHours.trim(),
             actionRequired: input.actionRequired.trim(),
             notes: input.notes.trim(),
@@ -313,6 +327,38 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
           nextPriority === 'high'
             ? 'Starred notification as Important.'
             : 'Removed Important star from notification.'
+        )
+      );
+    },
+    [records, appendUpdate]
+  );
+
+  const updateReminder = useCallback(
+    (id: string, reminder: { enabled: boolean; date: string; time: string }) => {
+      const target = records.find((r) => r.id === id);
+      if (!target) return;
+      const now = new Date().toISOString();
+      setRecords((prev) =>
+        prev.map((rec) =>
+          rec.id === id
+            ? {
+                ...rec,
+                reminderEnabled: reminder.enabled,
+                reminderDate: reminder.date.trim(),
+                reminderTime: reminder.time.trim(),
+                updatedAt: now,
+              }
+            : rec
+        )
+      );
+      appendUpdate(
+        makeUpdateLog(
+          id,
+          target.title,
+          'updated',
+          reminder.enabled
+            ? `Reminder set for ${reminder.date.trim()} at ${reminder.time.trim()}.`
+            : 'Turned off reminder.'
         )
       );
     },
@@ -490,6 +536,7 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
       changeRecordStatus,
       togglePendingCompleted,
       toggleImportant,
+      updateReminder,
       toggleChecklistItem,
       addProgressNote,
       deleteRecord,
@@ -517,6 +564,7 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
       changeRecordStatus,
       togglePendingCompleted,
       toggleImportant,
+      updateReminder,
       toggleChecklistItem,
       addProgressNote,
       deleteRecord,

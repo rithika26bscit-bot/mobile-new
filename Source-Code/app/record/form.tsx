@@ -3,6 +3,7 @@ import {
   Alert,
   Pressable,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
@@ -65,6 +66,15 @@ export default function AddNotificationScreen() {
   const [status, setStatus] = useState<RecordStatus>(
     existing?.status ?? 'active'
   );
+  const [reminderEnabled, setReminderEnabled] = useState<boolean>(
+    existing?.reminderEnabled ?? false
+  );
+  const [reminderDate, setReminderDate] = useState<string>(
+    existing?.reminderDate || existing?.scheduledDate || formatOffsetDate(0)
+  );
+  const [reminderTime, setReminderTime] = useState<string>(
+    existing?.reminderTime || existing?.scheduledTime || '08:30 AM'
+  );
 
   // Additional organizer settings (optional accordion)
   const [showAdvanced, setShowAdvanced] = useState(Boolean(existing));
@@ -110,6 +120,9 @@ export default function AddNotificationScreen() {
       deliveryMode,
       scheduledDate,
       scheduledTime,
+      reminderEnabled,
+      reminderDate: reminderEnabled ? reminderDate : '',
+      reminderTime: reminderEnabled ? reminderTime : '',
       quietHours,
       actionRequired: description.trim() || existing?.actionRequired || '',
       notes,
@@ -407,6 +420,156 @@ export default function AddNotificationScreen() {
         </View>
       ) : null}
 
+      {/* Reminder Option with Date & Time */}
+      <AppCard tone="sky" style={styles.reminderCard}>
+        <View style={styles.reminderHeader}>
+          <View style={[styles.reminderIcon, { backgroundColor: colors.indigoSoft }]}>
+            <Ionicons name="alarm-outline" size={20} color={colors.indigo} />
+          </View>
+          <View style={styles.reminderCopy}>
+            <Text style={[typography.bodyMedium, { color: colors.text, fontWeight: '700' }]}>
+              Set Reminder
+            </Text>
+            <Text style={[typography.caption, { color: colors.textMuted }]}>
+              Choose a reminder date &amp; time for this notification
+            </Text>
+          </View>
+          <Switch
+            value={reminderEnabled}
+            onValueChange={(enabled) => {
+              setReminderEnabled(enabled);
+              if (enabled && !reminderDate.trim()) {
+                setReminderDate(scheduledDate || formatOffsetDate(0));
+              }
+              if (enabled && !reminderTime.trim()) {
+                setReminderTime(scheduledTime || '08:30 AM');
+              }
+            }}
+            trackColor={{ false: colors.borderStrong, true: colors.secondary }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+
+        {reminderEnabled ? (
+          <View style={styles.reminderFields}>
+            <View style={styles.fieldCompact}>
+              <Text style={[typography.caption, styles.label, { color: colors.textSecondary }]}>
+                Reminder Date
+              </Text>
+              <View
+                style={[
+                  styles.inputWrap,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
+                ]}
+              >
+                <Ionicons name="calendar-outline" size={17} color={colors.primary} />
+                <TextInput
+                  value={reminderDate}
+                  onChangeText={setReminderDate}
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor={colors.textMuted}
+                  style={[styles.input, { color: colors.text, fontSize: scaleText(14) }]}
+                />
+              </View>
+              <View style={styles.chipWrap}>
+                <Pressable
+                  onPress={() => setReminderDate(scheduledDate)}
+                  style={[
+                    styles.smallChip,
+                    {
+                      backgroundColor:
+                        reminderDate === scheduledDate ? colors.primarySoft : colors.surface,
+                      borderColor:
+                        reminderDate === scheduledDate ? colors.primary : colors.border,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      typography.caption,
+                      { color: colors.primaryDark, fontWeight: '700', fontSize: 12 },
+                    ]}
+                  >
+                    Same as Date
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => setReminderDate(formatOffsetDate(0))}
+                  style={[
+                    styles.smallChip,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
+                  ]}
+                >
+                  <Text style={[typography.caption, { color: colors.textSecondary, fontWeight: '700', fontSize: 12 }]}>
+                    Today
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => setReminderDate(formatOffsetDate(1))}
+                  style={[
+                    styles.smallChip,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
+                  ]}
+                >
+                  <Text style={[typography.caption, { color: colors.textSecondary, fontWeight: '700', fontSize: 12 }]}>
+                    Tomorrow
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+
+            <View style={styles.fieldCompact}>
+              <Text style={[typography.caption, styles.label, { color: colors.textSecondary }]}>
+                Reminder Time
+              </Text>
+              <View
+                style={[
+                  styles.inputWrap,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
+                ]}
+              >
+                <Ionicons name="time-outline" size={17} color={colors.secondary} />
+                <TextInput
+                  value={reminderTime}
+                  onChangeText={setReminderTime}
+                  placeholder="e.g. 08:30 AM"
+                  placeholderTextColor={colors.textMuted}
+                  style={[styles.input, { color: colors.text, fontSize: scaleText(14) }]}
+                />
+              </View>
+              <View style={styles.chipWrap}>
+                {['08:00 AM', '10:00 AM', '05:00 PM', '08:00 PM'].map((t) => (
+                  <Pressable
+                    key={t}
+                    onPress={() => setReminderTime(t)}
+                    style={[
+                      styles.smallChip,
+                      {
+                        backgroundColor: reminderTime === t ? colors.secondarySoft : colors.surface,
+                        borderColor: reminderTime === t ? colors.secondary : colors.border,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        typography.caption,
+                        {
+                          color: reminderTime === t ? colors.secondary : colors.textSecondary,
+                          fontWeight: '700',
+                          fontSize: 12,
+                        },
+                      ]}
+                    >
+                      {t}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          </View>
+        ) : null}
+      </AppCard>
+
       {/* Optional Advanced Organizer Settings */}
       <Pressable
         onPress={() => setShowAdvanced((prev) => !prev)}
@@ -699,6 +862,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md + 2,
     paddingVertical: spacing.md,
     marginTop: spacing.xl,
+  },
+  reminderCard: {
+    marginTop: spacing.xl,
+    gap: spacing.md,
+  },
+  reminderHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  reminderIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  reminderCopy: {
+    flex: 1,
+    gap: 1,
+  },
+  reminderFields: {
+    gap: spacing.md,
+    paddingTop: spacing.xs,
   },
   advancedBox: {
     gap: spacing.md,

@@ -35,6 +35,9 @@ export interface NotificationRecord {
   status: RecordStatus;
   scheduledDate?: string;
   scheduledTime?: string;
+  reminderEnabled?: boolean;
+  reminderDate?: string;
+  reminderTime?: string;
   quietHours: string;
   actionRequired: string;
   notes: string;

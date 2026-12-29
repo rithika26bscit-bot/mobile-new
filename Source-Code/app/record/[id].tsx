@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Alert, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppCard } from '../../src/components/common/AppCard';
@@ -34,14 +34,31 @@ export default function RecordDetailScreen() {
     updates,
     changeRecordStatus,
     toggleImportant,
+    updateReminder,
     toggleChecklistItem,
     addProgressNote,
     deleteRecord,
   } = useAlertia();
 
   const [newNote, setNewNote] = useState('');
-
   const record = records.find((item) => item.id === id);
+
+  const [reminderEnabled, setReminderEnabled] = useState<boolean>(
+    record?.reminderEnabled ?? false
+  );
+  const [reminderDate, setReminderDate] = useState<string>(
+    record?.reminderDate || record?.scheduledDate || ''
+  );
+  const [reminderTime, setReminderTime] = useState<string>(
+    record?.reminderTime || record?.scheduledTime || '09:00 AM'
+  );
+
+  useEffect(() => {
+    if (!record) return;
+    setReminderEnabled(record.reminderEnabled ?? false);
+    setReminderDate(record.reminderDate || record.scheduledDate || '');
+    setReminderTime(record.reminderTime || record.scheduledTime || '09:00 AM');
+  }, [record?.id, record?.reminderEnabled, record?.reminderDate, record?.reminderTime]);
 
   if (!record) {
     return (
@@ -250,6 +267,95 @@ export default function RecordDetailScreen() {
         />
       ))}
 
+      <SectionHeader title="Reminder" />
+      <AppCard tone="lavender">
+        <View style={styles.reminderHeader}>
+          <View style={styles.reminderTitleWrap}>
+            <Ionicons name="alarm-outline" size={20} color={colors.secondary} />
+            <View style={{ flex: 1 }}>
+              <Text style={[typography.bodyMedium, { color: colors.text, fontWeight: '700' }]}>
+                {reminderEnabled ? 'Reminder Enabled' : 'No Reminder Set'}
+              </Text>
+              <Text style={[typography.caption, { color: colors.textMuted }]}>
+                {reminderEnabled && (reminderDate || reminderTime)
+                  ? `Scheduled for ${[reminderDate, reminderTime].filter(Boolean).join(' · ')}`
+                  : 'Turn on to save a reminder date & time'}
+              </Text>
+            </View>
+          </View>
+          <Switch
+            value={reminderEnabled}
+            onValueChange={(enabled) => {
+              setReminderEnabled(enabled);
+              if (!enabled) {
+                updateReminder(record.id, { enabled: false, date: '', time: '' });
+              }
+            }}
+            trackColor={{ false: colors.borderStrong, true: colors.secondary }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+
+        {reminderEnabled ? (
+          <View style={styles.reminderBody}>
+            <View style={styles.reminderRow}>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={[typography.caption, { color: colors.textSecondary, fontWeight: '700' }]}>
+                  Date
+                </Text>
+                <TextInput
+                  value={reminderDate}
+                  onChangeText={setReminderDate}
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor={colors.textMuted}
+                  style={[
+                    styles.noteInput,
+                    { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border },
+                  ]}
+                />
+              </View>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={[typography.caption, { color: colors.textSecondary, fontWeight: '700' }]}>
+                  Time
+                </Text>
+                <TextInput
+                  value={reminderTime}
+                  onChangeText={setReminderTime}
+                  placeholder="09:00 AM"
+                  placeholderTextColor={colors.textMuted}
+                  style={[
+                    styles.noteInput,
+                    { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border },
+                  ]}
+                />
+              </View>
+            </View>
+            <Button
+              title="Save Reminder"
+              icon="alarm-outline"
+              variant="purple"
+              size="sm"
+              onPress={() => {
+                if (!reminderDate.trim() || !reminderTime.trim()) {
+                  Alert.alert('Date & Time Needed', 'Please enter both a reminder date and time.');
+                  return;
+                }
+                updateReminder(record.id, {
+                  enabled: true,
+                  date: reminderDate,
+                  time: reminderTime,
+                });
+                Alert.alert(
+                  'Reminder Saved!',
+                  `Alertia saved your reminder for ${reminderDate.trim()} at ${reminderTime.trim()}.`
+                );
+              }}
+              style={styles.mtSm}
+            />
+          </View>
+        ) : null}
+      </AppCard>
+
       <SectionHeader title="Details" />
       <AppCard>
         {record.scheduledDate || record.scheduledTime ? (
@@ -414,6 +520,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.sm,
+  },
+  reminderHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  reminderTitleWrap: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm + 2,
+  },
+  reminderBody: {
+    marginTop: spacing.md,
+    gap: spacing.xs,
+  },
+  reminderRow: {
+    flexDirection: 'row',
     gap: spacing.sm,
   },
   statusPill: {

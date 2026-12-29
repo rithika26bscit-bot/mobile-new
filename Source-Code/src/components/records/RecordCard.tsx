@@ -155,6 +155,14 @@ export function RecordCard({
                 </Text>
               </View>
             ) : null}
+            {record.reminderEnabled && (record.reminderDate || record.reminderTime) ? (
+              <View style={[styles.infoPill, { backgroundColor: colors.indigoSoft }]}>
+                <Ionicons name="alarm-outline" size={13} color={colors.indigo} />
+                <Text style={[typography.caption, { color: colors.indigo, fontWeight: '700', fontSize: 12 }]}>
+                  Reminder · {[record.reminderDate, record.reminderTime].filter(Boolean).join(' ')}
+                </Text>
+              </View>
+            ) : null}
           </View>
         ) : null}
 
