@@ -29,13 +29,23 @@ export default function SettingsScreen() {
   const { colors, scaleText } = useTheme();
   const {
     records,
+    dbStatus,
     settings,
     updateSettings,
     logout,
     resetWelcome,
     loadSampleData,
+    verifyDatabasePersistence,
     resetAllData,
   } = useAlertia();
+
+  const handleCheckDatabase = async () => {
+    const persistedCount = await verifyDatabasePersistence();
+    Alert.alert(
+      'Database Verified',
+      `${persistedCount} notification ${persistedCount === 1 ? 'record is' : 'records are'} permanently stored in ${dbStatus.dbName} and will remain after restarting Alertia.`
+    );
+  };
 
   const handleReplayWelcome = () => {
     resetWelcome();
@@ -270,6 +280,35 @@ export default function SettingsScreen() {
         </View>
       </AppCard>
 
+      <SectionHeader title="Local Database Storage" />
+      <AppCard tone="sky">
+        <View style={styles.dbRow}>
+          <View style={[styles.dbIconWrap, { backgroundColor: colors.primarySoft }]}>
+            <Ionicons name="server-outline" size={20} color={colors.primary} />
+          </View>
+          <View style={styles.switchCopy}>
+            <Text style={[typography.bodyMedium, { color: colors.text, fontWeight: '700' }]}>
+              {dbStatus.engine === 'sqlite' ? 'SQLite Local Database' : 'Local Persistent Storage'}
+            </Text>
+            <Text style={[typography.caption, { color: colors.textSecondary }]}>
+              {dbStatus.dbName} · {records.length} saved {records.length === 1 ? 'record' : 'records'}
+            </Text>
+            <Text style={[typography.caption, { color: colors.success, fontWeight: '700' }]}>
+              Permanent offline storage active
+            </Text>
+          </View>
+        </View>
+        <Button
+          title="Verify Saved Records"
+          icon="checkmark-done-outline"
+          variant="outline"
+          size="sm"
+          fullWidth
+          onPress={() => void handleCheckDatabase()}
+          style={{ marginTop: spacing.md }}
+        />
+      </AppCard>
+
       <SectionHeader title="Actions & Data" />
       <AppCard style={styles.actionsCard}>
         <Button
@@ -378,6 +417,18 @@ const styles = StyleSheet.create({
   },
   actionsCard: {
     gap: spacing.md,
+  },
+  dbRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  dbIconWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   accountRow: {
     flexDirection: 'row',

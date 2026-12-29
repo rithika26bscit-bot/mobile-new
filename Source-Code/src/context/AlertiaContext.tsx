@@ -14,6 +14,8 @@ import {
 } from '../constants/defaults';
 import {
   clearAllStorage,
+  DatabaseStatus,
+  getStoredRecordCount,
   loadAlertiaSnapshot,
   saveGuideProgress,
   saveRecords,
@@ -56,6 +58,7 @@ export interface RecordFormInput {
 
 interface AlertiaContextValue {
   isHydrated: boolean;
+  dbStatus: DatabaseStatus;
   records: NotificationRecord[];
   updates: UpdateLogEntry[];
   guideProgress: GuideProgress;
@@ -86,6 +89,7 @@ interface AlertiaContextValue {
   resetWelcome: () => void;
   loadSampleData: () => void;
   clearUpdates: () => void;
+  verifyDatabasePersistence: () => Promise<number>;
   resetAllData: () => Promise<void>;
 }
 
@@ -109,6 +113,12 @@ function makeUpdateLog(
 
 export function AlertiaProvider({ children }: { children: React.ReactNode }) {
   const [isHydrated, setIsHydrated] = useState(false);
+  const [dbStatus, setDbStatus] = useState<DatabaseStatus>({
+    engine: 'sqlite',
+    dbName: 'alertia.db',
+    isReady: false,
+    lastSavedAt: null,
+  });
   const [records, setRecords] = useState<NotificationRecord[]>([]);
   const [updates, setUpdates] = useState<UpdateLogEntry[]>([]);
   const [guideProgress, setGuideProgress] = useState<GuideProgress>({
@@ -120,12 +130,13 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let mounted = true;
     (async () => {
-      const snapshot = await loadAlertiaSnapshot();
+      const { snapshot, dbStatus: initialStatus } = await loadAlertiaSnapshot();
       if (!mounted) return;
       setRecords(snapshot.records);
       setUpdates(snapshot.updates);
       setGuideProgress(snapshot.guideProgress);
       setSettings(snapshot.settings);
+      setDbStatus(initialStatus);
       setIsHydrated(true);
     })();
     return () => {
@@ -135,7 +146,10 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!isHydrated) return;
-    void saveRecords(records);
+    void (async () => {
+      await saveRecords(records);
+      setDbStatus((prev) => ({ ...prev, lastSavedAt: new Date().toISOString() }));
+    })();
   }, [records, isHydrated]);
 
   useEffect(() => {
@@ -513,6 +527,12 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
     setUpdates([]);
   }, []);
 
+  const verifyDatabasePersistence = useCallback(async (): Promise<number> => {
+    const count = await getStoredRecordCount();
+    setDbStatus((prev) => ({ ...prev, lastSavedAt: new Date().toISOString() }));
+    return count;
+  }, []);
+
   const resetAllData = useCallback(async () => {
     await clearAllStorage();
     setRecords([]);
@@ -526,6 +546,7 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<AlertiaContextValue>(
     () => ({
       isHydrated,
+      dbStatus,
       records,
       updates,
       guideProgress,
@@ -550,10 +571,12 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
       resetWelcome,
       loadSampleData,
       clearUpdates,
+      verifyDatabasePersistence,
       resetAllData,
     }),
     [
       isHydrated,
+      dbStatus,
       records,
       updates,
       guideProgress,
@@ -578,6 +601,7 @@ export function AlertiaProvider({ children }: { children: React.ReactNode }) {
       resetWelcome,
       loadSampleData,
       clearUpdates,
+      verifyDatabasePersistence,
       resetAllData,
     ]
   );
