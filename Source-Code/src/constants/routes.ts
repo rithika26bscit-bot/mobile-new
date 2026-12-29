@@ -4,6 +4,7 @@ export const ROUTES = {
   REGISTER: '/register',
   TABS: '/(tabs)',
   SUMMARY: '/summary',
+  PROFILE: '/profile',
   CALENDAR: '/(tabs)/calendar',
   GUIDE: '/(tabs)/guide',
   RECORDS: '/(tabs)/records',

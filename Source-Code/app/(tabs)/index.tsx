@@ -77,16 +77,32 @@ export default function HomeScreen() {
           </Text>
         </View>
 
-        <Pressable
-          onPress={() => router.push(ROUTES.RECORD_FORM)}
-          accessibilityLabel="Add notification record"
-          style={({ pressed }) => [
-            styles.addBtn,
-            { backgroundColor: colors.primary, opacity: pressed ? 0.82 : 1 },
-          ]}
-        >
-          <Ionicons name="add" size={24} color="#FFFFFF" />
-        </Pressable>
+        <View style={styles.headerActions}>
+          <Pressable
+            onPress={() => router.push(ROUTES.PROFILE)}
+            accessibilityLabel="Open profile"
+            style={({ pressed }) => [
+              styles.profileBtn,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.borderStrong,
+                opacity: pressed ? 0.8 : 1,
+              },
+            ]}
+          >
+            <Ionicons name="person-outline" size={20} color={colors.secondary} />
+          </Pressable>
+          <Pressable
+            onPress={() => router.push(ROUTES.RECORD_FORM)}
+            accessibilityLabel="Add notification record"
+            style={({ pressed }) => [
+              styles.addBtn,
+              { backgroundColor: colors.primary, opacity: pressed ? 0.82 : 1 },
+            ]}
+          >
+            <Ionicons name="add" size={24} color="#FFFFFF" />
+          </Pressable>
+        </View>
       </View>
 
       {/* Quick title search bar */}
@@ -301,6 +317,19 @@ const styles = StyleSheet.create({
   searchResults: {
     gap: spacing.sm,
     marginBottom: spacing.lg,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  profileBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    borderWidth: 1.2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   addBtn: {
     width: 44,

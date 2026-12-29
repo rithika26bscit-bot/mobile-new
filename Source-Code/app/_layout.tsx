@@ -72,6 +72,16 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="profile"
+          options={{
+            headerShown: true,
+            title: 'Profile',
+            headerStyle: { backgroundColor: colors.surface },
+            headerTintColor: colors.text,
+            headerShadowVisible: false,
+          }}
+        />
+        <Stack.Screen
           name="record/[id]"
           options={{
             headerShown: true,

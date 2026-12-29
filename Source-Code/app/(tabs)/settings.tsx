@@ -280,6 +280,13 @@ export default function SettingsScreen() {
           onPress={handleReplayWelcome}
         />
         <Button
+          title="Open Profile Screen"
+          icon="person-circle-outline"
+          variant="secondary"
+          fullWidth
+          onPress={() => router.push('/profile')}
+        />
+        <Button
           title="View Notification Summary"
           icon="pie-chart-outline"
           variant="secondary"
